@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Management Arbitragem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root,[data-theme="dark"]{--bg:#050510;--surface:#0f0d1b;--surface-2:#151326;--surface-3:#1d1732;--line:#2a2140;--text:#f5f5fb;--muted:#a59bc7;--faint:#73698d;--purple:#a300ff;--purple-2:#7b1bff;--green:#12e27d;--red:#ff5b68;--orange:#ff914d;--cyan:#13d8d1;--gold:#f3c85a;--shadow:0 0 0 1px rgba(163,0,255,.12),0 10px 40px rgba(0,0,0,.4),0 0 30px rgba(163,0,255,.08);--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--radius-xl:28px}
+    *{box-sizing:border-box;margin:0;padding:0}html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}body{min-height:100vh}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0}input,select,textarea{width:100%}
+    .topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 28px;background:rgba(4,4,12,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(163,0,255,.15)}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.brand-badge{width:30px;height:30px;border-radius:999px;background:linear-gradient(135deg,var(--purple),var(--purple-2));display:grid;place-items:center;box-shadow:0 0 18px rgba(163,0,255,.42)}
+    .nav{display:flex;gap:26px;align-items:center}.nav button{background:none;color:#d4cdea;font-weight:600;font-size:14px;padding:8px 0}.nav button.active{color:#ff8a5c}.actions{display:flex;align-items:center;gap:12px}.chip{background:#181325;border:1px solid #2b2140;color:#d2cbe8;padding:10px 14px;border-radius:14px;font-size:12px;font-weight:700}.danger{background:rgba(92,17,31,.35);border-color:rgba(255,91,104,.18);color:#ff9ca4}.avatar{width:34px;height:34px;border-radius:999px;background:#252133;display:grid;place-items:center;color:#bbb2d8}
+    .container{max-width:1120px;margin:0 auto;padding:34px 22px 80px}.page{display:none}.page.active{display:block}.hero-title{text-align:center;margin:10px 0 28px}.hero-title h1{font-size:54px;line-height:1.02;font-weight:900;letter-spacing:-.03em}.hero-title .accent{color:#b536ff}.hero-title p{margin-top:10px;color:var(--muted)}
+    .card{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid rgba(163,0,255,.14);border-radius:var(--radius-lg);box-shadow:var(--shadow)}.panel{padding:18px}.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700}.field input,.field select,.field textarea{background:#241d3d;border:1px solid #2f2547;border-radius:12px;padding:15px 16px;outline:none}.field textarea{min-height:82px;resize:vertical}.span-2{grid-column:span 2}
+    .config{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 12px}.section-head h2{font-size:20px}.mini-badge{font-size:12px;border-radius:999px;padding:4px 10px;background:rgba(24,219,201,.1);color:#19dfba;font-weight:800}
+    .houses{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.house{padding:18px;border-radius:18px;border:1px solid rgba(163,0,255,.55);background:linear-gradient(180deg,#180d2c,#151125);box-shadow:0 0 25px rgba(163,0,255,.18)}.house.secondary{border-color:#2d2342;box-shadow:none}.house-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.status-tag{font-size:10px;padding:5px 8px;border-radius:999px;background:#9f24ff;color:#fff;font-weight:800}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.btn{padding:16px 18px;border-radius:18px;font-weight:800;letter-spacing:.01em}.btn-sm{padding:10px 14px;border-radius:14px;font-weight:800}.btn-purple{background:linear-gradient(135deg,#8d00ff,#d222ff);color:#fff;box-shadow:0 0 25px rgba(169,37,255,.3)}.btn-green{background:linear-gradient(135deg,#0dde6e,#17ef94);color:#08210f}.btn-red{background:linear-gradient(135deg,#ff566f,#ff7d68);color:#fff}.btn-dark{background:transparent;border:1px solid #302446;color:#bdb3da}
+    .summary{margin-top:24px;padding:18px}.summary-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}.summary-stat{background:#221b37;border-radius:16px;padding:20px;text-align:center;color:var(--muted)}table{width:100%;border-collapse:collapse}th,td{padding:12px 14px;text-align:left;font-size:13px}thead{background:linear-gradient(90deg,#b300ff,#7e15ff)}th{color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.08em}tbody tr{border-bottom:1px solid #231a37}.action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.full{grid-column:1/-1}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:22px 0}.kpi{padding:18px}.kpi small{display:block;color:var(--faint);font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:10px}.kpi strong{font-size:20px}.green-text{color:var(--green)}.purple-text{color:#bb34ff}.orange-text{color:#ff9f66}.red-text{color:var(--red)}
+    .chart-card{padding:20px;margin-top:16px}.report-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.records{display:grid;gap:14px;margin-top:18px}.record{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr auto;gap:14px;align-items:center;padding:18px;border-radius:18px;background:linear-gradient(180deg,#120f22,#151126);border:1px solid rgba(163,0,255,.12)}.record-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.procedimentos-shell{margin-top:22px}.procedimentos-toolbar{padding:18px;border-radius:24px;margin-bottom:18px}.procedimentos-grid{display:grid;gap:16px}.proc-card{display:grid;grid-template-columns:2.2fr 1.4fr 1.2fr 1.1fr auto;align-items:center;gap:18px;padding:18px 20px;border-radius:20px;background:linear-gradient(180deg,#120f22,#161127);border:1px solid rgba(163,0,255,.14);box-shadow:0 0 18px rgba(163,0,255,.08)}.procedimento-builder{display:none;gap:18px;margin-top:20px}.procedimento-builder.open{display:grid}.builder-top{padding:22px;border-radius:24px;background:linear-gradient(180deg,#17122b,#120f22);border:1px solid rgba(163,0,255,.18)}.builder-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.builder-casas{display:grid;grid-template-columns:repeat(2,minmax(300px,390px));gap:16px;justify-content:center}.bet-card{padding:12px 12px 16px;border-radius:20px;background:linear-gradient(180deg,#18122d,#120f22);border:1px solid rgba(163,0,255,.16);box-shadow:0 0 18px rgba(163,0,255,.08);max-width:390px;position:relative}.bet-card.active{border-color:rgba(202,58,255,.7);box-shadow:0 0 0 1px rgba(202,58,255,.45),0 0 24px rgba(202,58,255,.14)}.bet-card.active::before{content:"";position:absolute;left:10px;top:56px;width:8px;height:8px;border-radius:50%;background:#a000ff;box-shadow:0 0 12px rgba(160,0,255,.6)}.bet-card.active{border-color:rgba(179,0,255,.55);box-shadow:0 0 0 2px rgba(179,0,255,.18),0 0 24px rgba(179,0,255,.12)}.bet-card .field{margin-bottom:12px}.summary-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}.summary-box{padding:18px;border-radius:20px;background:linear-gradient(180deg,#17122b,#120f22);border:1px solid rgba(255,255,255,.06);text-align:center}.builder-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}.pill-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.pill-tab{padding:10px 14px;border-radius:999px;background:#241d3d;border:1px solid #2f2547;font-weight:800}.pill-tab.active{background:linear-gradient(90deg,#8f2bff,#cc35ff);border-color:transparent}.inline-note{font-size:12px;color:#9fe8c2;font-weight:800}.procedimentos-empty{padding:46px 20px;text-align:center;color:#bdb3d9}.builder-back{margin-right:auto}.proc-title{font-size:15px;font-weight:900;text-transform:uppercase}.proc-tag{display:inline-flex;padding:4px 10px;border-radius:8px;background:rgba(255,145,77,.14);color:#ff9f66;font-size:11px;font-weight:800;margin-top:8px}.proc-meta small{display:block;color:var(--faint);font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:4px}.searchline{display:grid;grid-template-columns:1fr 180px auto;gap:14px}.searchline input,.searchline select{background:#241d3d;border:1px solid #2f2547;border-radius:14px;padding:14px 16px}.danger-icon{width:38px;height:38px;border-radius:12px;background:rgba(255,91,104,.1);border:1px solid rgba(255,91,104,.14);color:#ff7c87;font-weight:900}.proc-status-green{color:var(--green);font-weight:900}.proc-status-red{color:var(--red);font-weight:900}.proc-status-open{color:#b679ff;font-weight:900}.manage-shell{display:grid;gap:18px}.manage-top{display:grid;grid-template-columns:1fr 2fr;gap:18px}.manage-title{text-align:center;padding:12px 0 4px}.manage-title h2{font-size:40px;font-weight:900}.manage-title h2 span{color:var(--purple)}.manage-mini{padding:20px;border-radius:22px;text-align:center}.manage-mini small{display:block;color:var(--faint);font-weight:800;margin-bottom:8px}.manage-mini strong{font-size:28px}.manage-form{padding:22px;border-radius:24px}.manage-toggle{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)}.switch{width:54px;height:30px;border-radius:999px;background:#12dd75;display:flex;align-items:center;justify-content:flex-end;padding:4px}.switch::after{content:"";width:22px;height:22px;border-radius:50%;background:white;display:block}.manage-filters{padding:22px;border-radius:24px}.houses-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;justify-content:flex-start}.house-card{transform:translateY(0) scale(1);transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;animation:cardIn .45s ease both}.house-card:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 18px 42px rgba(163,0,255,.18);border-color:rgba(179,0,255,.38)}.tiny-client,.tiny-edit{transition:border-color .2s ease, transform .2s ease}.tiny-client:focus,.tiny-edit:focus{border-color:rgba(179,0,255,.55);transform:scale(1.01)}.mini-balance{transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}.mini-balance:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)}.mini-balance.freebet-box:hover{border-color:rgba(179,0,255,.5);box-shadow:0 12px 28px rgba(179,0,255,.18)}.tx-btn{transition:transform .18s ease, box-shadow .18s ease}.tx-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.18)}.tx-btn:active{transform:scale(.98)}.money-input{transition:border-color .2s ease, box-shadow .2s ease}.money-input:focus-within{border-color:rgba(179,0,255,.5);box-shadow:0 0 0 4px rgba(179,0,255,.08)}.modal-backdrop{animation:fadeIn .2s ease}.modal{animation:modalPop .24s cubic-bezier(.2,.8,.2,1)}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes modalPop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes pulseIn{from{transform:scale(.88);opacity:.4}to{transform:scale(1);opacity:1}}.house-card{padding:26px;border-radius:28px;background:linear-gradient(180deg,#141127,#1a1331);border:1px solid rgba(163,0,255,.2);box-shadow:0 0 26px rgba(163,0,255,.11);min-height:500px}.house-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.house-name{font-weight:900;font-size:27px;line-height:1.1;max-width:220px}.house-card small{display:block;color:var(--faint);font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:10px}.balance-box{background:#121028;border-radius:16px;padding:14px;color:#10dd75;font-size:30px;font-weight:900;margin-bottom:16px}.house-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.tiny-client,.tiny-edit{width:100%;background:#2a2244;border:1px solid #322850;border-radius:14px;padding:14px;color:#d7d0ee;font-size:16px}.double-balance{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}.mini-balance{background:#121028;border-radius:16px;padding:16px}.mini-balance strong{display:block;font-size:28px}.edit-stack{display:grid;gap:12px;margin-top:12px}.tx-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.tx-btn{padding:14px 12px;border-radius:14px;font-weight:900}.tx-modal-icon{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:radial-gradient(circle at center, rgba(18,221,117,.24), rgba(18,221,117,.08));color:#1af0c0;font-size:34px;animation:pulseIn .35s ease}.tx-modal-title{text-align:center;font-size:34px;font-weight:900;margin-bottom:8px}.tx-modal-sub{text-align:center;color:#c8c0e3;margin-bottom:24px}.money-input{display:flex;align-items:center;background:#121028;border:1px solid #322850;border-radius:16px;padding:14px 18px;font-size:22px;font-weight:900;margin-bottom:22px}.money-prefix{color:#8d86a9;margin-right:10px}.money-input input{background:transparent;border:none;outline:none;width:100%;font-size:24px;color:#fff;font-weight:900}.confirm-row{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}.history-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;background:#242033;border:1px solid rgba(255,255,255,.08);font-weight:800}.manage-search input,.manage-search select{width:100%;background:#241d3d;border:1px solid #2f2547;border-radius:14px;padding:14px 16px;color:#fff}.manage-stacked{display:grid;gap:14px}.clube-shell{display:grid;gap:14px;transform:scale(.8);transform-origin:top center;width:125%;margin-left:-12.5%}.clube-badge{width:148px;margin:0 auto;background:linear-gradient(180deg,#128b4f,#0f6c40);border:1px solid rgba(25,210,115,.35);border-radius:16px;padding:12px;text-align:center;font-weight:900;box-shadow:0 0 24px rgba(25,210,115,.14)}.clube-filters{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.clube-pill{padding:12px 16px;border-radius:14px;background:#241d3d;border:1px solid #2f2547;font-weight:800}.clube-resumo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.clube-kpi{padding:18px;border-radius:20px;background:linear-gradient(180deg,#151126,#100d1f);border:1px solid rgba(255,255,255,.06)}.clube-kpi.greenbar{border-left:4px solid #19d273}.clube-progress{padding:18px;border-radius:20px;background:linear-gradient(180deg,#151126,#100d1f);border:1px solid rgba(255,255,255,.06)}.progress-track{height:12px;border-radius:999px;background:#2a2638;overflow:hidden;margin-top:14px}.progress-fill{height:100%;background:linear-gradient(90deg,#1ae596,#19d273);border-radius:999px}.clube-accounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.clube-account{padding:16px;border-radius:18px;background:linear-gradient(180deg,#151126,#100d1f);border:1px solid rgba(25,210,115,.12)}.freebets-shell{display:grid;gap:18px;max-width:1280px;margin:0 auto;width:100%}.freebet-topstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}.freebet-stat{padding:20px;border-radius:20px;background:linear-gradient(180deg,#161226,#110d1f);border:1px solid rgba(255,255,255,.06);text-align:center}.freebet-stat small{display:block;font-size:12px;letter-spacing:.04em;color:#b7afd1;margin-bottom:10px;font-weight:700}.freebet-stat strong{display:block;line-height:1;font-size:30px;font-weight:900;letter-spacing:-.02em}.freebet-toolbar{padding:18px;border-radius:22px;background:linear-gradient(180deg,#17122b,#120f22);border:1px solid rgba(163,0,255,.14);max-width:1280px;margin:0 auto;width:100%}.freebet-list{display:grid;gap:14px;overflow:hidden;max-width:1280px;margin:0 auto;width:100%}.freebet-row{display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(180px,.8fr) auto;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(180deg,#130f22,#151126);border:1px solid rgba(163,0,255,.1);overflow:hidden}.gift-box{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(179,0,255,.12);color:#f4c84e;font-size:22px}.freebet-main-title{font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.05;word-break:break-word}.freebet-meta{font-size:12px;line-height:1.45;color:#b7afd1;margin-top:6px;word-break:break-word}.freebet-value{font-size:30px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#d98bff}.freebet-subvalue{font-size:12px;line-height:1.35;color:#c0b7db;margin-top:6px}.freebet-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.btn-mini{padding:10px 14px;border-radius:10px;font-weight:800;font-size:12px;line-height:1}.status-pending{background:rgba(255,177,44,.14);color:#ffbf36;border:1px solid rgba(255,177,44,.22)}.status-used{background:rgba(23,223,170,.14);color:#28e8bd;border:1px solid rgba(23,223,170,.22)}.status-expired{background:rgba(255,91,104,.12);color:#ff7885;border:1px solid rgba(255,91,104,.18)}.freebet-expira-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(255,91,104,.14);border:1px solid rgba(255,91,104,.22);color:#ff8e98;font-weight:800;margin-left:8px;font-size:11px;letter-spacing:.02em}.freebet-row.used,.freebet-item.used{background:linear-gradient(180deg,rgba(18,130,79,.45),rgba(10,75,47,.55));border-color:rgba(49,226,138,.42);box-shadow:0 0 0 1px rgba(49,226,138,.18),0 10px 26px rgba(25,210,115,.14)}.freebet-row.used .freebet-value,.freebet-row.used .purple-text,.freebet-row.used .freebet-subvalue,.freebet-item.used .freebet-value,.freebet-item.used .purple-text,.freebet-item.used .freebet-subvalue{color:#9bffd0}.freebet-row.used .freebet-value,.freebet-item.used .freebet-value{font-size:34px;opacity:.88}.freebet-row.used .freebet-subvalue,.freebet-item.used .freebet-subvalue{font-size:11px;letter-spacing:.08em}.freebet-profit-note{display:block;margin-top:8px;font-size:22px;font-weight:900;color:#b8ffd9;line-height:1.1}.freebet-row.used .freebet-profit-note,.freebet-item.used .freebet-profit-note{font-size:34px;color:#c6ffe0;text-shadow:0 0 18px rgba(109,255,180,.12)}.freebet-row.used .freebet-expira-badge,.freebet-item.used .freebet-expira-badge{background:rgba(49,226,138,.15);border-color:rgba(49,226,138,.3);color:#aaffd4}.freebet-profit-note{display:block;margin-top:6px;color:#8ff0c0;font-size:12px;font-weight:800}.freebet-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.freebet-expira-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(255,91,104,.14);border:1px solid rgba(255,91,104,.22);color:#ff8e98;font-weight:800;margin-left:8px;font-size:11px;letter-spacing:.02em}.freebet-modal-grid .span-2{grid-column:1/-1}
+    .pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;display:inline-flex}.pill.green{background:rgba(18,226,125,.12);color:var(--green)}.pill.red{background:rgba(255,91,104,.12);color:var(--red)}.pill.purple{background:rgba(179,0,255,.12);color:#c86cff}.pill.orange{background:rgba(255,145,77,.14);color:#ff9f66}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.74);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(100%,430px);max-height:85vh;overflow:auto;padding:22px;border-radius:24px;background:linear-gradient(180deg,#101526,#0c111f);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 50px rgba(0,0,0,.45)}.modal.wide{width:min(100%,620px)}
+    .modal h3{text-align:center;font-size:16px;font-weight:900;margin-top:8px}.modal p{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 18px}.modal-list{display:grid;gap:10px}.modal-item{padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);cursor:pointer}.modal-item:hover{border-color:rgba(179,0,255,.35)}.center{text-align:center}.spacer{height:20px}.hidden{display:none!important}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{font-size:12px;color:var(--muted);margin-top:10px}
+    @media (max-width:980px){.nav{display:none}.kpis,.report-grid,.config,.houses,.summary-top,.record,.form-grid{grid-template-columns:1fr}.hero-title h1{font-size:38px}}
+  .freebet-row.used .freebet-value{font-size:28px!important;opacity:.82}.freebet-row.used .freebet-subvalue{font-size:10px!important;letter-spacing:.1em}.freebet-row.used .freebet-profit-note{display:block!important;margin-top:10px!important;font-size:38px!important;font-weight:900!important;color:#c9ffe3!important;line-height:1.05!important;text-shadow:0 0 18px rgba(109,255,180,.14)}.casino-round-grid{display:grid;gap:14px;margin-top:14px}.casino-type-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.casino-type-btn{padding:16px 14px;border-radius:16px;background:#241d3d;border:1px solid #2f2547;font-weight:900}.casino-type-btn.active{background:linear-gradient(90deg,#14e07a,#29f0b0);color:#08150f;border-color:transparent;box-shadow:0 0 22px rgba(20,224,122,.2)}.casino-round-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:10px}.log-row{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#151126,#110e20);border:1px solid rgba(255,255,255,.06)}.log-row .log-date{font-size:12px;color:#b8b0d3;font-weight:800}.log-row .log-main{display:grid;gap:4px}.log-row .log-title{font-weight:900}.log-row .log-sub{font-size:12px;color:#9b90bb}.log-row .log-value{font-size:22px;font-weight:900}.log-up{color:#18df7e}.log-down{color:#ff6676}.month-filter{margin-top:12px;margin-bottom:6px}.month-filter small{display:block;color:var(--faint);font-weight:800;margin-bottom:6px}.month-filter-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.month-input{background:#241d3d;border:1px solid #2f2547;border-radius:14px;padding:10px 14px;color:#fff;font-weight:800}.month-filter-note{font-size:12px;color:#9b90bb;font-weight:700}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-badge">〰</div><div>WorkManagement</div></div>
+    <nav class="nav">
+      <button data-page="dashboard">Dashboard</button>
+      <button data-page="inicio">Início</button>
+      
+      <button data-page="procedimentos">Procedimentos</button><button data-page="punter" class="active">Punter</button>
+      <button data-page="relatorios">Relatórios</button><button data-page="casas">Cadastro de Casas</button>
+      <button data-page="cassino">Controle Cassino</button>
+      <button data-page="cadastros">Cadastros</button>
+    </nav>
+    <div class="actions"><button class="chip danger">Sair</button><button class="chip">☼</button><div class="chip">v 4.6.0</div><div class="avatar">◔</div></div>
+  </header>
+
+  <main class="container">
+    <section class="page active" id="dashboard">
+      <div class="hero-title"><h1>DASHBOARD <span class="accent">GERAL</span></h1><p>Visão panorâmica dos seus resultados</p></div>
+      <div class="kpis">
+        <div class="card kpi"><small>ABERTOS DO MÊS</small><strong id="kpiAbertos">4</strong></div>
+        <div class="card kpi"><small>FINALIZADOS DO MÊS</small><strong id="kpiFinalizados">179</strong></div>
+        <div class="card kpi"><small>LUCRO DO DIA</small><strong class="green-text" id="kpiDia">R$ 265,01</strong></div>
+        <div class="card kpi"><small>GANHO DO MÊS</small><strong class="green-text" id="kpiMes">R$ 3.674,22</strong></div>
+        <div class="card kpi"><small>GANHO TOTAL</small><strong class="green-text" id="kpiTotal">R$ 3.674,22</strong></div>
+      </div>
+      <div class="month-filter"><small>FILTRAR HISTÓRICO POR MÊS</small><div class="month-filter-row"><input type="month" id="dashboardMonthFilter" class="month-input"><span class="month-filter-note">Escolha o mês para ver quanto você fez naquele período.</span></div></div>
+      <div class="report-grid">
+        <div class="card chart-card"><div class="section-head"><h2>Evolução de lucro</h2></div><canvas id="dashChart" height="220"></canvas></div>
+        <div class="card chart-card"><div class="section-head"><h2>Status dos procedimentos</h2></div><canvas id="statusChart" height="220"></canvas></div>
+      </div>
+      <div class="card chart-card" style="margin-top:18px">
+        <div class="section-head"><h2>Histórico do saldo</h2></div>
+        <div class="muted" style="margin-bottom:12px">Log mostrando por que o saldo global subiu ou caiu.</div>
+        <div id="dashboardLogList" style="display:grid;gap:10px"></div>
+      </div>
+    </section>
+
+    <section class="page" id="inicio">
+      <div class="hero-title"><h1>CONTROLE <span class="accent">TOTAL</span></h1><p>Sistema visual no estilo exato dos prints</p></div>
+      <div class="card config">
+        <div class="field"><label>Configurações</label><select><option>2 Casas</option><option>3 Casas</option></select></div>
+        <div class="field"><label>Arredondamento</label><select><option>Sem arredondamento</option></select></div>
+        <div class="field span-2"><label>Nome do procedimento</label><input id="procNome" placeholder="Digite o nome do time para buscar jogos..."></div>
+        <div class="field"><label>Data do jogo</label><input id="procData" type="date" value="2026-04-11"></div>
+      </div>
+      <div class="section-head"><h2>Casas de Apostas</h2><span class="mini-badge">2/2 preenchidas</span></div>
+      <div class="houses">
+        <div class="house">
+          <div class="house-top"><strong>Selecionar casa...</strong><span class="status-tag">PRINCIPAL</span></div>
+          <div class="field"><input placeholder="Anotação (opcional)"></div>
+          <div class="grid2" style="margin-top:12px"><div class="field"><label>Odd</label><input id="odd1" type="number" step="0.01" value="2.00"></div><div class="field"><label>Odd final</label><input id="oddf1" type="number" step="0.01" value="2.00"></div></div>
+          <div class="grid2"><div class="field"><label>Valor em reais</label><input id="stake1" type="number" step="0.01" value="307"></div><button class="btn btn-purple" style="align-self:end">BACK</button></div>
+          <div class="field" style="margin-top:12px"><label>Total de contas (CPF)</label><input value="1"></div>
+          <div class="toggle-row"><label class="check"><input type="radio" name="modo1"> Comissão</label><label class="check"><input type="radio" name="modo1"> Freebet</label><label class="check"><input type="radio" name="modo1"> Aumento de odd</label><label class="check"><input type="radio" name="modo1"> Zerar</label></div>
+          <button class="btn btn-purple full">STAKE FIXADA</button>
+        </div>
+        <div class="house secondary">
+          <div class="house-top"><strong>Selecionar casa...</strong></div>
+          <div class="field"><input placeholder="Anotação (opcional)"></div>
+          <div class="grid2" style="margin-top:12px"><div class="field"><label>Odd</label><input id="odd2" type="number" step="0.01" value="2.10"></div><div class="field"><label>Odd final</label><input id="oddf2" type="number" step="0.01" value="2.10"></div></div>
+          <div class="grid2"><div class="field"><label>Valor em reais</label><input id="stake2" type="number" step="0.01" value="292.38"></div><button class="btn btn-purple" style="align-self:end">BACK</button></div>
+          <button class="btn btn-dark" style="margin-top:12px">ATIVAR DIVISÃO DE APOSTA</button>
+          <div class="toggle-row"><label class="check"><input type="radio" name="modo2"> Comissão</label><label class="check"><input type="radio" name="modo2"> Freebet</label><label class="check"><input type="radio" name="modo2"> Aumento de odd</label><label class="check"><input type="radio" name="modo2"> Zerar</label></div>
+          <button class="btn btn-dark full">FIXAR STAKE</button>
+        </div>
+      </div>
+      <div class="card summary">
+        <div class="summary-top"><div class="summary-stat"><div>Total investido</div><h3 id="totalInvestido">R$ 599,38</h3></div><div class="summary-stat"><div>ROI médio</div><h3 id="roiMedio">3,34%</h3></div></div>
+        <table><thead><tr><th>Casa</th><th>Odd</th><th>Comissão</th><th>Stake</th><th>Responsabilidade</th><th>Lucro</th></tr></thead><tbody><tr><td>Casa 1</td><td id="tOdd1">2.00</td><td>0%</td><td id="tStake1">R$ 307,00</td><td>R$ 0,00</td><td class="green-text calc-lucro">R$ 7,01</td></tr><tr><td>Casa 2</td><td id="tOdd2">2.10</td><td>0%</td><td id="tStake2">R$ 292,38</td><td>R$ 0,00</td><td class="green-text calc-lucro">R$ 7,01</td></tr></tbody></table>
+        <div class="spacer"></div>
+        <div class="card panel" style="background:#120f22"><strong>🎁 Geração de FreeBets</strong><div style="margin-top:14px" class="check"><input type="checkbox"> Esta operação gera FreeBets?</div></div>
+        <div class="action-row"><button class="btn btn-dark" id="limparCalc">LIMPAR DADOS</button><button class="btn btn-dark">IMPORTAR URL</button><button class="btn btn-purple full">COMPARTILHAR</button><button class="btn btn-green full" id="salvarCalculo">SALVAR CÁLCULO</button></div>
+      </div>
+    </section>
+
+    
+
+    <section class="page" id="procedimentos">
+      <div class="hero-title"><h1>PROCEDIMENTOS <span class="accent">ATIVOS</span></h1><p>Layout inspirado diretamente no print enviado</p></div>
+      <div class="procedimentos-shell" id="procedimentosListaView">
+        <div class="center" style="margin-bottom:18px"><button class="btn btn-purple" id="abrirNovoProcedimento">＋ NOVO PROCEDIMENTO</button></div>
+        <div class="card procedimentos-toolbar">
+          <div class="pill-tabs"><button class="pill-tab active">TUDO</button><button class="pill-tab">MÊS ATUAL</button></div>
+          <div class="searchline" style="grid-template-columns:1fr">
+            <input id="procSearch" placeholder="Pesquisar por nome, jogo ou instituição...">
+          </div>
+          <div class="pill-tabs" style="margin-top:14px"><button class="pill-tab active">ABERTOS</button><button class="pill-tab">FINALIZADOS</button><button class="pill-tab">TODOS</button></div>
+        </div>
+        <div class="procedimentos-grid" id="procedimentosRecords"></div>
+        <div class="procedimentos-empty">Não há procedimentos abertos com os filtros atuais.</div>
+        <div class="center" style="margin-top:16px"><button class="btn btn-dark">VER TODOS OS PROCEDIMENTOS</button></div>
+      </div>
+      <div class="procedimento-builder" id="procedimentoBuilderView">
+        <div class="builder-actions"><button class="btn btn-dark builder-back" id="voltarProcedimentos">← VOLTAR</button><button class="btn btn-purple" id="salvarProcedimentoBuilder">SALVAR PROCEDIMENTO</button></div>
+        <div class="builder-top">
+          <div class="builder-grid">
+            <div class="field"><label>CONFIGURAÇÕES</label><select id="builderQtdCasas"><option>2 Casas</option><option>3 Casas</option></select></div>
+            <div class="field"><label>ARREDONDAMENTO</label><select id="builderArredondamento"><option>Sem arredondamento</option><option>Arredondar para cima</option><option>Arredondar para baixo</option></select></div>
+            <div class="field span-2"><label>NOME DO PROCEDIMENTO (JOGO/SUPER ODD)</label><input id="builderNomeProc" placeholder="EX: FLA X FLU - COPA DO BRASIL"></div>
+            <div class="field"><label>DATA DO JOGO</label><input id="builderDataProc" type="date"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><h2 style="font-size:40px;font-weight:900">Calculadora de Arbitragem</h2><span class="inline-note">cálculo automático em tempo real</span></div>
+          <div class="builder-casas">
+            <div class="bet-card active">
+              <div class="field"><label>CASA 1</label><div style="position:relative"><select id="builderCasa1"><option>SELECIONAR CASA...</option><option>BET365</option><option selected>BETANO</option><option>BETFAIR</option></select><span style="position:absolute;right:10px;top:-6px;background:#b316ff;color:#fff;font-size:10px;font-weight:900;padding:4px 8px;border-radius:8px">PRINCIPAL</span></div></div>
+              <div class="field"><input id="builderNota1" placeholder="ANOTAÇÃO (OPCIONAL)"></div>
+              <div class="form-grid" style="grid-template-columns:1fr 1fr"><div class="field"><label>ODD</label><input id="builderOdd1" type="number" step="0.01" placeholder="0,00"></div><div class="field"><label>ODD FINAL</label><input id="builderOddFinal1" type="number" step="0.01" placeholder="0,00"></div></div>
+              <div class="form-grid" style="grid-template-columns:1.2fr .8fr"><div class="field"><label>VALOR EM REAIS</label><input id="builderValor1" type="number" step="0.01" placeholder="R$ 0,00"></div><div class="field"><label>&nbsp;</label><button class="btn btn-purple full" type="button">BACK</button></div></div>
+              <div class="field"><label>STAKE CALCULADA</label><input id="builderStakeCalc1" placeholder="R$ 0,00" readonly></div><div class="field"><label>RETORNO</label><input id="builderRetorno1" placeholder="R$ 0,00" readonly></div><div class="field" style="border:1px dashed rgba(179,0,255,.25);border-radius:16px;padding:10px"><label>TOTAL DE CONTAS (CPF)</label><input id="builderCpf1" type="number" step="1" value="1"></div>
+              <div class="pill-tabs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pill-tab" type="button">◯ COMISSÃO</button><button class="pill-tab" type="button">◯ FREEBET</button><button class="pill-tab" type="button">◯ AUMENTO DE ODD</button><button class="pill-tab" type="button">◯ ZERAR</button></div>
+              <button class="btn btn-purple full" type="button" style="border-radius:999px">STAKE FIXADA</button>
+            </div>
+            <div class="bet-card">
+              <div class="field"><label>CASA 2</label><select id="builderCasa2"><option>SELECIONAR CASA...</option><option>BET365</option><option>BETANO</option><option>BETFAIR</option></select></div>
+              <div class="field"><input id="builderNota2" placeholder="ANOTAÇÃO (OPCIONAL)"></div>
+              <div class="form-grid" style="grid-template-columns:1fr 1fr"><div class="field"><label>ODD</label><input id="builderOdd2" type="number" step="0.01" placeholder="0,00"></div><div class="field"><label>ODD FINAL</label><input id="builderOddFinal2" type="number" step="0.01" placeholder="0,00"></div></div>
+              <div class="form-grid" style="grid-template-columns:1.2fr .8fr"><div class="field"><label>VALOR EM REAIS</label><input id="builderValor2" type="number" step="0.01" placeholder="R$ 0,00"></div><div class="field"><label>&nbsp;</label><button class="btn btn-purple full" type="button">BACK</button></div></div>
+              <div class="field"><label>STAKE CALCULADA</label><input id="builderStakeCalc2" placeholder="R$ 0,00" readonly></div><div class="field"><label>RETORNO</label><input id="builderRetorno2" placeholder="R$ 0,00" readonly></div><button class="btn btn-dark full" type="button" style="border:1px dashed rgba(255,145,77,.35)">✂ ATIVAR DIVISÃO DE APOSTA</button>
+              <div class="pill-tabs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pill-tab" type="button">◯ COMISSÃO</button><button class="pill-tab" type="button">◯ FREEBET</button><button class="pill-tab" type="button">◯ AUMENTO DE ODD</button><button class="pill-tab" type="button">◯ ZERAR</button></div>
+              <button class="btn btn-dark full" type="button" style="border-radius:999px">FIXAR STAKE</button>
+            </div>
+          </div>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-box"><small>GANHO DO MÊS</small><div id="builderTotalInvestido" style="font-size:32px;font-weight:900;margin-top:8px">R$ 0,00</div></div>
+          <div class="summary-box"><small>LUCRO / ROI</small><div id="builderLucroRoi" style="font-size:32px;font-weight:900;margin-top:8px">R$ 0,00 • 0,00%</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="punter">
+      <div class="hero-title"><h1>GESTÃO <span class="accent">PUNTER</span></h1><p>Painel visual de entradas e desempenho</p></div>
+      <div class="center"><button class="btn btn-purple" id="abrirNovaEntrada">＋ NOVA ENTRADA PUNTER</button></div>
+      <div class="kpis">
+        <div class="card kpi"><small>TOTAL DE ENTRADAS</small><strong id="punterTotal">3</strong></div>
+        <div class="card kpi"><small>EM ABERTO</small><strong class="orange-text" id="punterAberto">0</strong></div>
+        <div class="card kpi"><small>INVESTIMENTO TOTAL</small><strong id="punterInvestido">R$ 407,00</strong></div>
+        <div class="card kpi"><small>LUCRO LÍQUIDO</small><strong class="green-text" id="punterLucro">R$ 328,20</strong></div>
+        <div class="card kpi"><small>ROI MÉDIO</small><strong class="purple-text" id="punterRoi">+80,64%</strong></div>
+      </div>
+      <div class="card chart-card"><div class="section-head"><h2>Progressão do lucro</h2><span class="green-text" id="punterResume">2 GREEN • 1 RED</span></div><canvas id="punterChart" height="220"></canvas></div>
+      <div class="records" id="punterRecords"></div>
+    </section>
+
+    <section class="page" id="relatorios">
+      <div class="hero-title"><h1>CENTRAL DE <span class="accent">RELATÓRIOS</span></h1><p>Clique no botão abaixo para abrir as opções em aba/modal</p></div>
+      <div class="center"><button class="btn btn-purple" id="abrirRelatorios">ABRIR OPÇÕES DE RELATÓRIO</button></div>
+    </section>
+
+    
+
+    <section class="page" id="casas">
+      <div class="hero-title"><h1>GERENCIAR <span class="accent">CASAS</span></h1><p>Área exclusiva para cadastrar, vincular parceiro e controlar saldo com mais espaço</p></div>
+      <div class="searchline" style="margin-bottom:18px;grid-template-columns:1fr"><input id="filtroCasasInput" placeholder="Pesquisar casa ou cliente..."></div>
+      <div id="casasPageContent"></div>
+    </section>
+
+
+
+    <section class="page" id="freebetsManager">
+      <div class="hero-title" style="max-width:1280px;margin:0 auto 10px;text-align:center"><h1>GERENCIAMENTO DE <span class="accent">FREEBETS</span></h1><p>Todas as freebets geradas pelos procedimentos</p></div>
+      <div id="freebetsManagerContent"></div>
+    </section>
+
+    <section class="page" id="clube365">
+      <div class="hero-title"><h1>RELATÓRIO <span class="accent" style="color:#19d273">CLUBE</span></h1><p>Performance exclusiva Bet365 com meta semanal e saldo por conta</p><div class="center" style="margin-top:10px"><span class="chip">Saldo da Aba: <strong id="saldoAbaClube">R$ 0,00</strong></span></div></p></div>
+      <div id="clube365Content"></div>
+    </section>
+
+    <section class="page" id="cassino">
+      <div class="hero-title"><h1>CONTROLE DE <span class="accent">CASSINO</span></h1><p>Gestão de rodadas grátis e apostas pagas</p><div class="center" style="margin-top:10px"><span class="chip">Saldo da Aba: <strong id="saldoAbaCassino">R$ 0,00</strong></span></div></p></div>
+      <div class="center" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px"><button class="btn btn-purple">🗓 Mensal</button><button class="chip">Histórico Total</button><button class="btn btn-purple" id="abrirNovaRodadaCasino" onclick="openCasinoRoundModal()">＋ NOVA RODADA</button></div>
+      <div class="card panel center" style="margin-bottom:18px"><h2>Abril 2026</h2><div class="muted">Período de referência</div></div>
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><small>GANHO CASSINO</small><strong class="green-text">R$ 808,00</strong></div><div class="card kpi"><small>GANHO DO MÊS</small><strong class="red-text">R$ 314,00</strong></div><div class="card kpi"><small>GANHO TOTAL</small><strong class="green-text">R$ 494,00</strong></div></div>
+      <div id="casinoRecordsWrap"></div>
+    </section>
+
+    <section class="page" id="cadastros">
+      <div class="hero-title"><h1>MENU DE <span class="accent">CADASTRO</span></h1><p>Clique no botão abaixo para abrir as opções em aba/modal</p></div>
+      <div class="center"><button class="btn btn-purple" id="abrirCadastros">ABRIR MENU DE CADASTRO</button></div>
+    </section>
+
+    
+  </main>
+
+  <div class="modal-backdrop" id="relatoriosModal">
+    <div class="modal">
+      <h3>CENTRAL DE RELATÓRIOS</h3>
+      <p>Selecione uma visualização</p>
+      <div class="modal-list">
+        <div class="modal-item" data-report="diario">📰 Relatório Diário<div class="note">Resultados dia a dia</div></div>
+        <div class="modal-item" data-report="mensal">📅 Relatório Mensal<div class="note">Visão geral do mês</div></div>
+        <div class="modal-item" data-report="clientes">👥 Relatório Clientes<div class="note">Ganhos por CPF / Contas</div></div>
+        <div class="modal-item" data-report="clube" style="border-color:rgba(18,226,125,.28);background:rgba(18,226,125,.06)">🛡 Clube Bet365<div class="note">Controle exclusivo</div></div>
+        <div class="modal-item" data-report="freebets" style="border-color:rgba(179,0,255,.25);background:rgba(179,0,255,.06)">🎁 Gerenciamento de FreeBets<div class="note">Todas as FreeBets geradas</div></div>
+        <div class="modal-item" data-report="punter" style="border-color:rgba(255,145,77,.25);background:rgba(255,145,77,.06)">🎯 Relatório Punter<div class="note">Contabilidade das entradas punter</div></div>
+        <button class="btn btn-dark" data-close="relatoriosModal">FECHAR MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cadastrosModal">
+    <div class="modal">
+      <h3>MENU DE CADASTRO</h3>
+      <p>Selecione o que deseja cadastrar</p>
+      <div class="modal-list">
+        <div class="modal-item" data-cadastro="casas">➕ Cadastrar Casas<div class="note">Gerencie suas operadoras</div></div>
+        <div class="modal-item" data-cadastro="parceiros">👥 Cadastro de Parceiros<div class="note">Gerencie seus parceiros</div></div>
+        <div class="modal-item" data-cadastro="despesas">💸 Gestão de Despesas<div class="note">Controle parcerias, VIP e mais</div></div>
+        <div class="modal-item" data-cadastro="notas">🟨 Bloco de Notas<div class="note">Suas anotações pessoais</div></div>
+        <button class="btn btn-dark" data-close="cadastrosModal">FECHAR MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="entradaModal">
+    <div class="modal wide">
+      <h3>NOVA ENTRADA PUNTER</h3>
+      <p>Preencha a entrada e lance com resultado em aberto ou finalize direto com GREEN / RED</p>
+      <div class="form-grid">
+        <div class="field"><label>Esporte/Liga</label><input id="entradaLiga" value="NBA"></div>
+        <div class="field"><label>Data</label><input id="entradaData" type="date" value="2026-04-11"></div>
+        <div class="field span-2"><label>Mercado / Jogo</label><input id="entradaJogo" placeholder="Ex.: Portland x Los Angeles"></div>
+        <div class="field"><label>Casa / Tipster</label><input id="entradaCasa" value="BET365 - MARCELO"></div>
+        <div class="field"><label>Stake</label><input id="entradaStake" type="number" step="0.01" value="50"></div>
+        <div class="field"><label>Odd</label><input id="entradaOdd" type="number" step="0.01" value="2.00"></div>
+        <div class="field"><label>Lucro se GREEN</label><input id="entradaLucro" type="number" step="0.01" value="50"></div>
+        <div class="field"><label>Status inicial</label><select id="entradaStatus"><option value="open">Em aberto</option><option value="green">GREEN</option><option value="red">RED</option></select></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="entradaModal">Cancelar</button>
+        <button class="btn btn-purple" id="salvarEntradaAberta">Salvar em aberto</button>
+        <button class="btn btn-green full" id="salvarEntradaGreen">Salvar como GREEN</button>
+        <button class="btn btn-red full" id="salvarEntradaRed">Salvar como RED</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="modal-backdrop" id="detalheModal">
+    <div class="modal wide">
+      <h3 id="detalheTitulo">Detalhe</h3>
+      <p id="detalheSubtitulo">Visualização dinâmica</p>
+      <div id="detalheConteudo"></div>
+      <div class="action-row"><button class="btn btn-dark full" data-close="detalheModal">FECHAR</button></div>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="procedimentoModal">
+    <div class="modal wide">
+      <h3>NOVO PROCEDIMENTO</h3>
+      <p>Adicione um procedimento em formato de card igual ao estilo dos prints</p>
+      <div class="form-grid">
+        <div class="field"><label>Tipo</label><select id="procTipoNovo"><option>⚽ Arbitragem</option><option>🎁 Freebet</option><option>🏀 Punter</option><option>🎰 Cassino</option></select></div>
+        <div class="field"><label>ID</label><input id="procIdNovo" placeholder="#ARB-300"></div>
+        <div class="field span-2"><label>Nome / Evento</label><input id="procJogoNovo" placeholder="Ex.: PORTLAND X LOS ANGELES"></div>
+        <div class="field"><label>Investimento / Odd</label><input id="procInvestNovo" placeholder="R$ 307 @ 2.00"></div>
+        <div class="field"><label>Lucro</label><input id="procLucroNovo" type="number" step="0.01" value="25"></div>
+        <div class="field span-2"><label>Status inicial</label><select id="procStatusNovo"><option value="open">Em curso</option><option value="green">GREEN</option><option value="red">RED</option></select></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="procedimentoModal">Cancelar</button>
+        <button class="btn btn-purple" id="salvarNovoProcedimento">Salvar procedimento</button>
+        <button class="btn btn-green full" id="salvarNovoProcedimentoGreen">Salvar como GREEN</button>
+        <button class="btn btn-red full" id="salvarNovoProcedimentoRed">Salvar como RED</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="procedimentoModal">
+    <div class="modal wide">
+      <h3>NOVO PROCEDIMENTO</h3>
+      <p>Adicione uma entrada em card no mesmo padrão visual do print</p>
+      <div class="form-grid">
+        <div class="field"><label>Tipo</label><select id="procTipoNovo"><option>🏀 NBA</option><option>⚽ FUTEBOL</option><option>🎁 FREEBET</option><option>🎯 SUPER ODD</option></select></div>
+        <div class="field"><label>Casa / Tag</label><input id="procTagNovo" placeholder="BET365 - MARCELO"></div>
+        <div class="field span-2"><label>Título do procedimento</label><input id="procJogoNovo" placeholder="Ex.: PORTLAND X LOS ANGELES"></div>
+        <div class="field"><label>Data</label><input id="procDataNovo" type="date" value="2026-04-11"></div>
+        <div class="field"><label>Investimento</label><input id="procStakeNovo" type="number" step="0.01" value="60"></div>
+        <div class="field"><label>Odd</label><input id="procOddNovo" type="number" step="0.01" value="2.00"></div>
+        <div class="field"><label>Lucro se GREEN</label><input id="procLucroNovo" type="number" step="0.01" value="61.20"></div>
+        <div class="field"><label>Status inicial</label><select id="procStatusNovo"><option value="open">Em aberto</option><option value="green">GREEN</option><option value="red">RED</option></select></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="procedimentoModal">Cancelar</button>
+        <button class="btn btn-purple" id="salvarNovoProcedimento">Salvar em aberto</button>
+        <button class="btn btn-green full" id="salvarNovoProcedimentoGreen">Salvar como GREEN</button>
+        <button class="btn btn-red full" id="salvarNovoProcedimentoRed">Salvar como RED</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <div class="modal-backdrop" id="freebetModal">
+    <div class="modal" style="max-width:520px">
+      <div class="tx-modal-icon" style="background:radial-gradient(circle at center, rgba(179,0,255,.24), rgba(179,0,255,.08));color:#d070ff">★</div>
+      <div class="tx-modal-title">EDITAR FREEBET</div>
+      <div class="tx-modal-sub" id="freebetSubtitulo">Defina o saldo de freebet da casa</div>
+      <div class="money-input"><span class="money-prefix">R$</span><input id="freebetValor" type="number" step="0.01" placeholder="Digite o valor"></div>
+      <div class="confirm-row"><button class="btn btn-dark" data-close="freebetModal">CANCELAR</button><button class="btn btn-purple" id="confirmarFreebetBtn">SALVAR FREEBET</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="transacaoModal">
+    <div class="modal" style="max-width:520px">
+      <div class="tx-modal-icon" id="transacaoIcon">↑</div>
+      <div class="tx-modal-title" id="transacaoTitulo">DEPOSITAR SALDO</div>
+      <div class="tx-modal-sub" id="transacaoSubtitulo">Quanto deseja depositar?</div>
+      <div class="money-input"><span class="money-prefix">R$</span><input id="transacaoValor" type="number" step="0.01" placeholder="Digite o valor"></div>
+      <div class="confirm-row"><button class="btn btn-dark" data-close="transacaoModal">CANCELAR</button><button class="btn btn-green" id="confirmarTransacaoBtn">CONFIRMAR</button></div>
+    </div>
+  </div>
+  <script>
+    const navButtons=[...document.querySelectorAll('.nav button')];
+    const pages=[...document.querySelectorAll('.page')];
+    function openPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+    navButtons.forEach(btn=>btn.addEventListener('click',()=>{const page=btn.dataset.page;openPage(page);if(page==='relatorios') openModal('relatoriosModal'); if(page==='cadastros') openModal('cadastrosModal'); if(page==='casas'){const wrap=document.getElementById('casasPageContent'); if(wrap){wrap.innerHTML=renderGerenciarCasas(); setTimeout(ativarAcoesCasas,0);}} if(page==='clube365'){const wrap=document.getElementById('clube365Content'); if(wrap){wrap.innerHTML=renderClube365();startClubeResetCountdown();}}}));
+
+    function brl(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+    function openModal(id){document.getElementById(id).classList.add('open');}
+    function closeModal(id){const el=document.getElementById(id); if(el) el.classList.remove('open'); if(id==='useFreebetModal'){freebetUtilizandoIndex=-1; const lucroEl=document.getElementById('freebetLucroInput'); const infoEl=document.getElementById('freebetUseInfo'); if(lucroEl) lucroEl.value=''; if(infoEl) infoEl.textContent='-';} if(id==='casinoRoundModal'){ const p1=document.getElementById('casinoParceiroInput'); const c1=document.getElementById('casinoCasaInput'); const j1=document.getElementById('casinoJogoInput'); const d1=document.getElementById('casinoDataInput'); const v1=document.getElementById('casinoValorInput'); if(p1) p1.value=''; if(c1) c1.value=''; if(j1) j1.value=''; if(d1) d1.value=''; if(v1) v1.value=''; casinoRoundType='GRATIS'; document.querySelectorAll('[data-casino-type]').forEach(b=>b.classList.toggle('active',(b.dataset.casinoType||'')==='GRATIS')); } document.body.style.overflow='';}
+    document.getElementById('abrirRelatorios')?.addEventListener('click',()=>openModal('relatoriosModal'));
+    document.getElementById('abrirCadastros')?.addEventListener('click',()=>openModal('cadastrosModal'));
+    document.getElementById('abrirNovaEntrada')?.addEventListener('click',()=>openModal('entradaModal'));
+    window.financeData = window.financeData || {summary:{saldo:0,entradas:0,saidas:0},transactions:[]};
+    var financeData = window.financeData;
+
+    document.addEventListener('click',(e)=>{
+      const casinoBtn=e.target.closest('#abrirNovaRodadaCasino');
+      if(casinoBtn){
+        const partnerOptions=['<option value="">Selecione um parceiro</option>'].concat((cadastrosData.parceiros||[]).map(p=>`<option value="${p.nome}">${p.nome}</option>`)).join('');
+        const parceiroSel=document.getElementById('casinoParceiroInput');
+        if(parceiroSel) parceiroSel.innerHTML=partnerOptions;
+        const dataEl=document.getElementById('casinoDataInput');
+        if(dataEl && !dataEl.value){ const n=new Date(); dataEl.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
+        openModal('casinoRoundModal');
+      }
+    });
+    function atualizarResumoBuilder(){const totalBase=parseFloat(document.getElementById('builderValor1')?.value)||0;const o1=parseFloat(document.getElementById('builderOddFinal1')?.value||document.getElementById('builderOdd1')?.value)||0;const o2=parseFloat(document.getElementById('builderOddFinal2')?.value||document.getElementById('builderOdd2')?.value)||0;let s1=totalBase,s2=0,ret1=0,ret2=0,total=0,lucro=0,roi=0;if(totalBase>0&&o1>0&&o2>0){const inv=(1/o1)+(1/o2);s1=totalBase*((1/o1)/inv);s2=totalBase*((1/o2)/inv);ret1=s1*o1;ret2=s2*o2;total=s1+s2;lucro=Math.min(ret1,ret2)-total;roi=total>0?(lucro/total)*100:0;}const totalEl=document.getElementById('builderTotalInvestido');const lucroRoiEl=document.getElementById('builderLucroRoi');const stake1=document.getElementById('builderStakeCalc1');const stake2=document.getElementById('builderStakeCalc2');const retorno1=document.getElementById('builderRetorno1');const retorno2=document.getElementById('builderRetorno2');const valor2=document.getElementById('builderValor2');if(totalEl) totalEl.textContent=brl(total);if(lucroRoiEl) lucroRoiEl.textContent=brl(lucro)+' • '+roi.toFixed(2).replace('.',',')+'%';if(stake1) stake1.value=brl(s1);if(stake2) stake2.value=brl(s2);if(retorno1) retorno1.value=brl(ret1);if(retorno2) retorno2.value=brl(ret2);if(valor2&&document.activeElement!==valor2) valor2.value=s2?Number(s2).toFixed(2):'';}
+    document.getElementById('abrirNovoProcedimento')?.addEventListener('click',()=>{document.getElementById('procedimentosListaView')?.style.setProperty('display','none');document.getElementById('procedimentoBuilderView')?.classList.add('open');setTimeout(()=>{['builderValor1','builderOdd1','builderOdd2','builderOddFinal1','builderOddFinal2'].forEach(id=>document.getElementById(id)?.addEventListener('input',atualizarResumoBuilder));atualizarResumoBuilder();},0);});
+    document.getElementById('voltarProcedimentos')?.addEventListener('click',()=>{document.getElementById('procedimentoBuilderView')?.classList.remove('open');document.getElementById('procedimentosListaView')?.style.setProperty('display','block');});
+    document.getElementById('procSearch')?.addEventListener('input',renderProcedimentos);
+    document.getElementById('procFiltro')?.addEventListener('change',renderProcedimentos);
+
+    document.addEventListener('click',(e)=>{
+      const greenBtn=e.target.closest('[data-punter-green]');
+      if(greenBtn){
+        const i=+greenBtn.dataset.punterGreen; const item=punterEntradas[i]; if(!item) return;
+        const jaGreen=item.status==='green';
+        item.status='green';
+        if(Number(item.lucro||0)<=0) item.lucro=(Number(item.stake||0)*(Number(item.odd||0)-1));
+        if(!jaGreen){ pushGlobalLog('ENTRADA','Punter Green',item.casa||'PUNTER','',Number(item.lucro||0)); }
+        renderPunter(); updatePunterKPIs(); updateDashboard();
+        return;
+      }
+      const redBtn=e.target.closest('[data-punter-red]');
+      if(redBtn){
+        const i=+redBtn.dataset.punterRed; const item=punterEntradas[i]; if(!item) return;
+        if(item.status==='green'){
+          const valor=Math.abs(Number(item.lucro)||0);
+          if(window.financeData?.summary){ window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-valor; window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-valor; }
+          if(Array.isArray(window.financeData?.transactions)){ const idx=window.financeData.transactions.findIndex(t=>String(t.categoria||'')==='Punter Green' && Number(t.valor||0)===valor && String(t.casa||'')===String(item.casa||'')); if(idx>=0) window.financeData.transactions.splice(idx,1); }
+        }
+        item.status='red'; item.lucro=-Math.abs(Number(item.stake)||0);
+        renderPunter(); updatePunterKPIs(); updateDashboard();
+        return;
+      }
+      const editBtn=e.target.closest('[data-punter-edit]');
+      if(editBtn){
+        const i=+editBtn.dataset.punterEdit; const item=punterEntradas[i]; if(!item) return;
+        punterEditingIndex=i;
+        document.getElementById('entradaLiga').value=item.liga||'';
+        document.getElementById('entradaJogo').value=item.jogo||'';
+        const parts=(item.data||'').split('/');
+        document.getElementById('entradaData').value=parts.length===3?`${parts[2]}-${parts[1]}-${parts[0]}`:'';
+        document.getElementById('entradaCasa').value=item.casa||'';
+        document.getElementById('entradaStake').value=item.stake||'';
+        document.getElementById('entradaOdd').value=item.odd||'';
+        document.getElementById('entradaStatus').value=item.status||'open';
+        document.getElementById('entradaLucro').value=item.lucro||'';
+        openModal('entradaModal');
+        return;
+      }
+      const delBtn=e.target.closest('[data-punter-del]');
+      if(delBtn){
+        const i=+delBtn.dataset.punterDel; const item=punterEntradas[i]; if(!item) return;
+        if(item.status==='green'){
+          const valor=Math.abs(Number(item.lucro)||0);
+          if(window.financeData?.summary){ window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-valor; window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-valor; }
+          if(Array.isArray(window.financeData?.transactions)){ const idx=window.financeData.transactions.findIndex(t=>String(t.categoria||'')==='Punter Green' && Number(t.valor||0)===valor && String(t.casa||'')===String(item.casa||'')); if(idx>=0) window.financeData.transactions.splice(idx,1); }
+        }
+        punterEntradas.splice(i,1);
+        renderPunter(); updatePunterKPIs(); updateDashboard();
+      }
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',e=>{if(e.target===backdrop)backdrop.classList.remove('open');}));
+
+    const cadastrosData={casas:[{nome:'BET365 - JOAO',tipo:'Sportsbook',cliente:'Marcelo',saldo:0,freebet:0},{nome:'BET365 - MURILO',tipo:'Sportsbook',cliente:'Renan',saldo:0,freebet:0},{nome:'BET365 - PATRICIA',tipo:'Sportsbook',cliente:'Marcelo',saldo:0,freebet:0},{nome:'BETFAIR',tipo:'Exchange',cliente:'',saldo:0,freebet:0},{nome:'NOVIBET',tipo:'Sportsbook',cliente:'',saldo:0,freebet:0}],parceiros:[{nome:'Marcelo',tipo:'Tipster',saldo:0},{nome:'Renan',tipo:'Parceiro',saldo:0}],despesas:[{nome:'VIP Abril',valor:300},{nome:'Comissão Parceiro',valor:450}],notas:['Separar contas do cliente João','Conferir freebets do fim de semana']};
+
+    let filtroCasas='';
+    function getCasasFiltradas(){
+      const termo=filtroCasas.trim().toLowerCase();
+      if(!termo) return cadastrosData.casas;
+      return cadastrosData.casas.filter(r=>`${r.nome} ${r.cliente||''} ${r.tipo||''}`.toLowerCase().includes(termo));
+    }
+    function renderGerenciarCasas(){
+      const totalCasas=cadastrosData.casas.length;
+      const totalSaldo=cadastrosData.casas.reduce((a,b)=>a+Number(b.saldo||0),0);
+      const totalFreebet=cadastrosData.casas.reduce((a,b)=>a+Number(b.freebet||0),0);
+      return `
+        <div class="manage-shell">
+          <div class="manage-title"><h2>GERENCIAR <span>CASAS</span></h2><p class="muted">Cadastre e acompanhe o saldo de suas casas de apostas.</p><div class="center" style="margin-top:14px"><button class="history-btn">5 Histórico de Movimentações</button></div></div>
+          <div class="manage-top" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <div class="card manage-mini"><small>TOTAL DE CASAS</small><strong>${totalCasas}</strong></div>
+            <div class="card manage-mini" style="border-color:rgba(163,0,255,.2)"><small>SALDO TOTAL EM COLEÇÕES</small><strong class="green-text" style="font-size:40px">${brl(totalSaldo)}</strong></div>
+            <div class="card manage-mini" style="border-color:rgba(179,0,255,.35)"><small>SALDO TOTAL EM FREEBET</small><strong class="purple-text" style="font-size:40px">${brl(totalFreebet)}</strong></div>
+          </div>
+          <div class="card manage-form manage-stacked">
+            <div class="section-head"><h2>Adicionar Nova Instituição</h2></div>
+            <div class="searchline" style="grid-template-columns:1.2fr 1fr 150px 150px auto"><input id="novaCasaNome" placeholder="EX: BET365, SPORTINGBET, BLAZE..."><select id="novaCasaCliente"><option value="">Nenhum Cliente (Opcional)</option>${cadastrosData.parceiros.map(p=>`<option value="${p.nome}">${p.nome}</option>`).join('')}</select><input id="novaCasaSaldo" type="number" step="0.01" placeholder="Saldo"><input id="novaCasaFreebet" type="number" step="0.01" placeholder="Freebet"><button class="btn btn-purple" id="salvarCasaBtn">CADASTRAR CASA</button></div>
+          </div>
+          <div class="manage-toggle"><div><strong>Gestão Automática de Saldo</strong><div class="muted">Atualiza o saldo das casas ao criar/finalizar procedimentos.</div></div><div class="switch"></div></div>
+          <div class="card manage-filters manage-stacked">
+            <div class="manage-search"><input placeholder="Pesquisar casa..."></div>
+            <div class="manage-search"><label class="muted">FILTRAR</label><select><option>Todas</option></select></div>
+            <div class="manage-search"><label class="muted">ORDENAR POR:</label><select><option>Nome (A-Z)</option></select></div>
+          </div>
+          <div class="houses-grid" id="housesGrid">${getCasasFiltradas().map((r)=>`<div class="house-card"><div class="house-head"><div class="house-name">${r.nome}</div><button class="danger-icon" data-house-del="${cadastrosData.casas.indexOf(r)}">🗑</button></div><div class="double-balance"><div class="mini-balance"><small>SALDO</small><strong class="green-text">${brl(r.saldo)}</strong></div><div class="mini-balance freebet-box" data-house-freebet-box="${cadastrosData.casas.indexOf(r)}"><small>FREEBET</small><strong class="purple-text">${brl(r.freebet||0)}</strong></div></div><div class="tx-actions"><button class="btn btn-green tx-btn" data-house-deposit="${cadastrosData.casas.indexOf(r)}">DEPOSITAR</button><button class="btn btn-red tx-btn" data-house-withdraw="${cadastrosData.casas.indexOf(r)}">SACAR</button></div><div class="edit-stack"><input class="tiny-edit" value="${r.nome}" data-house-name="${cadastrosData.casas.indexOf(r)}"><select class="tiny-client" data-house-client="${cadastrosData.casas.indexOf(r)}"><option value="">Nenhum cliente</option>${cadastrosData.parceiros.map(p=>`<option value="${p.nome}" ${r.cliente===p.nome?'selected':''}>${p.nome}</option>`).join('')}</select></div></div>`).join('')}</div>
+        </div>`;
+    }
+
+    function ativarAcoesCasas(){
+      document.getElementById('salvarCasaBtn')?.addEventListener('click',()=>{
+        const nome=document.getElementById('novaCasaNome').value.trim();
+        const cliente=document.getElementById('novaCasaCliente').value.trim();
+        const saldo=parseFloat(document.getElementById('novaCasaSaldo').value)||0;
+        const freebet=parseFloat(document.getElementById('novaCasaFreebet').value)||0;
+        if(!nome)return;
+        cadastrosData.casas.unshift({nome:nome.toUpperCase(),tipo:'Sportsbook',cliente,saldo,freebet});
+        const casasPage=document.getElementById('casasPageContent'); if(casasPage) casasPage.innerHTML=renderGerenciarCasas();
+        setTimeout(ativarAcoesCasas,0);
+      });
+      const rerender=()=>{const html=renderGerenciarCasas();const casasPage=document.getElementById('casasPageContent');if(casasPage)casasPage.innerHTML=html;setTimeout(ativarAcoesCasas,0);};
+      document.querySelectorAll('[data-house-del]').forEach(btn=>btn.onclick=()=>{cadastrosData.casas.splice(+btn.dataset.houseDel,1);rerender();});
+      document.getElementById('filtroCasasInput')?.addEventListener('input',e=>{filtroCasas=e.target.value;const casasPage=document.getElementById('casasPageContent');if(casasPage) casasPage.innerHTML=renderGerenciarCasas();setTimeout(ativarAcoesCasas,0);});
+      document.querySelectorAll('[data-house-deposit]').forEach(btn=>btn.onclick=()=>abrirTransacao('deposito',+btn.dataset.houseDeposit));
+      document.querySelectorAll('[data-house-withdraw]').forEach(btn=>btn.onclick=()=>abrirTransacao('saque',+btn.dataset.houseWithdraw));
+      document.querySelectorAll('[data-house-freebet-box]').forEach(box=>box.onclick=()=>abrirFreebet(+box.dataset.houseFreebetBox));
+      document.querySelectorAll('[data-house-client]').forEach(input=>input.onchange=()=>{cadastrosData.casas[+input.dataset.houseClient].cliente=input.value;});
+      document.querySelectorAll('[data-house-name]').forEach(input=>input.onchange=()=>{cadastrosData.casas[+input.dataset.houseName].nome=input.value.toUpperCase();});
+    }
+
+    function renderGerenciarParceiros(){
+      return `
+        <div class="manage-shell">
+          <div class="manage-title"><h2>GERENCIAR <span>PARCEIROS</span></h2><p class="muted">Cadastre e organize parceiros em cards.</p></div>
+          <div class="card manage-form manage-stacked">
+            <div class="section-head"><h2>Adicionar Novo Parceiro</h2></div>
+            <div class="searchline"><input id="novoParceiroNome" placeholder="Nome do parceiro"><input id="novoParceiroTipo" placeholder="Tipster / Parceiro"><button class="btn btn-purple" id="salvarParceiroBtn">CADASTRAR PARCEIRO</button></div>
+          </div>
+          <div class="houses-grid" id="parceirosGrid">${cadastrosData.parceiros.map((r,i)=>`<div class="house-card"><div class="house-head"><div class="house-name">${r.nome}</div><button class="danger-icon" data-parc-del="${i}">🗑</button></div><small>CATEGORIA</small><div class="balance-box" style="color:#c46bff">${r.tipo}</div><div class="house-actions"><button class="btn btn-green">ATIVO</button><button class="btn btn-dark">VER PERFIL</button></div><input class="tiny-client" value="Saldo: ${brl(r.saldo||0)}" disabled></div>`).join('')}</div>
+        </div>`;
+    }
+
+    function ativarAcoesParceiros(){
+      document.getElementById('salvarParceiroBtn')?.addEventListener('click',()=>{
+        const nome=document.getElementById('novoParceiroNome').value.trim();
+        const tipo=document.getElementById('novoParceiroTipo').value.trim()||'Parceiro';
+        if(!nome)return;
+        cadastrosData.parceiros.unshift({nome,tipo,saldo:0});
+        abrirDetalhe('Cadastro de Parceiros','Gerencie seus parceiros',renderGerenciarParceiros());
+        setTimeout(ativarAcoesParceiros,0);
+      });
+      document.querySelectorAll('[data-parc-del]').forEach(btn=>btn.onclick=()=>{cadastrosData.parceiros.splice(+btn.dataset.parcDel,1);const html=renderGerenciarParceiros();const detalhe=document.getElementById('detalheModal');if(detalhe?.classList.contains('open')){abrirDetalhe('Cadastro de Parceiros','Gerencie seus parceiros',html);}setTimeout(ativarAcoesParceiros,0);});
+    }
+
+    function abrirDetalhe(titulo,subtitulo,html){
+      document.getElementById('detalheTitulo').textContent=titulo;
+      document.getElementById('detalheSubtitulo').textContent=subtitulo;
+      document.getElementById('detalheConteudo').innerHTML=html;
+      openModal('detalheModal');
+    }
+
+    function renderListaRegistros(lista,formatter){
+      return `<div class="records">${lista.map(formatter).join('')}</div>`;
+    }
+
+    
+    if(!window.casinoData){
+      window.casinoData={rodadas:[
+        {parceiro:'MARCELO',casa:'BET365',jogo:'binance',data:'2026-04-05',valor:120,tipo:'PAGA',resultado:'lucro'},
+        {parceiro:'MARCELO',casa:'BET365',jogo:'baccarat',data:'2026-04-05',valor:388,tipo:'PAGA',resultado:'lucro'}
+      ]};
+    }
+    
+    
+    function pushGlobalLog(tipo,categoria,casa,pessoa,valor){
+      const amount=Number(valor)||0;
+      if(!amount) return;
+      if(!window.financeData){ window.financeData={summary:{saldo:0,entradas:0,saidas:0},transactions:[]}; }
+      if(!window.financeData.summary){ window.financeData.summary={saldo:0,entradas:0,saidas:0}; }
+      if(!Array.isArray(window.financeData.transactions)){ window.financeData.transactions=[]; }
+      if(String(tipo).toUpperCase()==='ENTRADA'){
+        window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)+amount;
+        window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)+amount;
+      }else{
+        window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-Math.abs(amount);
+        window.financeData.summary.saidas=(Number(window.financeData.summary.saidas)||0)+Math.abs(amount);
+      }
+      window.financeData.transactions.unshift({tipo,categoria,casa:casa||'',pessoa:pessoa||'',valor:Math.abs(amount),data:new Date().toLocaleDateString('pt-BR')});
+    }
+
+    function adicionarLucroCassino(valor,pessoa){
+      const amount=Number(valor)||0;
+      if(amount<=0) return;
+      if(!window.financeData){ window.financeData={summary:{saldo:0,entradas:0,saidas:0},transactions:[]}; }
+      if(!window.financeData.summary){ window.financeData.summary={saldo:0,entradas:0,saidas:0}; }
+      if(!Array.isArray(window.financeData.transactions)){ window.financeData.transactions=[]; }
+      window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)+amount;
+      window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)+amount;
+      window.financeData.transactions.unshift({tipo:'ENTRADA',categoria:'Controle Cassino',casa:'CASSINO',pessoa:pessoa||'GERAL',valor:amount,data:new Date().toLocaleDateString('pt-BR')});
+      const nome=(pessoa||'').toString().trim().toUpperCase();
+      if(nome && window.cadastrosData && Array.isArray(cadastrosData.parceiros)){
+        const parceiro=cadastrosData.parceiros.find(p=>String(p.nome||'').trim().toUpperCase()===nome);
+        if(parceiro){ parceiro.saldo=(Number(parceiro.saldo)||0)+amount; }
+      }
+      try{ if(typeof renderFinance==='function') renderFinance(); }catch(e){}
+      try{ if(typeof renderDashboard==='function') renderDashboard(); }catch(e){}
+      try{ if(typeof updateDashboard==='function') updateDashboard();
+    try{ updateTabBalanceBadges(); }catch(e){} }catch(e){}
+    }
+
+    function formatCasinoDate(v){
+      if(!v) return '--/--/----';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)){ const [y,m,d]=v.split('-'); return `${d}/${m}/${y}`; }
+      return v;
+    }
+    
+    function updateCasinoSummaryCards(){
+      const lista=Array.isArray(window.casinoData?.rodadas)?window.casinoData.rodadas:[];
+      const total=lista.reduce((s,r)=>s+(Number(r.valor)||0),0);
+      const el1=document.querySelectorAll('.summary-stat h3')[0];
+      const el2=document.querySelectorAll('.summary-stat h3')[1];
+      const el3=document.querySelectorAll('.summary-stat h3')[2];
+      if(el1){ el1.textContent=brl(total); el1.className='green-text'; }
+      if(el2){ el2.textContent=brl(total); el2.className='green-text'; }
+      if(el3){ el3.textContent=brl(total); el3.className='green-text'; }
+    }
+
+    function renderCassino(){
+      const wrap=document.getElementById('casinoRecordsWrap');
+      if(!wrap) return;
+      const lista=Array.isArray(window.casinoData?.rodadas)?window.casinoData.rodadas:[];
+      wrap.innerHTML=lista.length?`<div class="records">${lista.map((r,i)=>`<div class="record"><div><h3>${formatCasinoDate(r.data)}</h3><div class="muted">data</div></div><div><h3>${r.casa} - ${r.parceiro}</h3><div class="purple-text">${r.jogo||'-'}</div></div><div><span class="pill purple">${r.tipo||'GRATIS'}</span></div><div><strong class="green-text">${brl(Number(r.valor)||0)}</strong><div class="muted">lucro</div></div><div style="display:flex;gap:8px"><button class="chip" data-casino-edit="${i}">✎</button><button class="chip" data-casino-del="${i}">🗑</button></div></div>`).join('')}</div>`:`<div class="procedimentos-empty">Nenhuma rodada registrada neste período.</div>`;
+      wrap.querySelectorAll('[data-casino-del]').forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.casinoDel; if(!window.casinoData?.rodadas?.[i]) return; window.casinoData.rodadas.splice(i,1); renderCassino(); });
+      wrap.querySelectorAll('[data-casino-edit]').forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.casinoEdit; const item=window.casinoData?.rodadas?.[i]; if(!item) return; casinoEditingIndex=i; openCasinoRoundModal(); const parceiro=document.getElementById('casinoParceiroInput'); const casa=document.getElementById('casinoCasaInput'); const jogo=document.getElementById('casinoJogoInput'); const data=document.getElementById('casinoDataInput'); const valor=document.getElementById('casinoValorInput'); if(parceiro) parceiro.value=item.parceiro||''; if(casa) casa.value=item.casa||''; if(jogo) jogo.value=item.jogo||''; if(data) data.value=(item.data||'').includes('/')?(item.data.split('/').reverse().join('-')):item.data||''; if(valor) valor.value=item.valor||''; casinoRoundType=item.tipo||'GRATIS'; document.querySelectorAll('[data-casino-type]').forEach(b=>b.classList.toggle('active',(b.dataset.casinoType||'')===casinoRoundType)); });
+      updateCasinoSummaryCards();
+    }
+
+    
+    if(!window.tabBalances){
+      window.tabBalances={procedimentos:0,freebet:0,punter:0,cassino:0,clube:0};
+    }
+    function recalcTabBalances(){
+      try{ tabBalances.procedimentos=(Array.isArray(window.procedimentos)?procedimentos.reduce((s,p)=>s+(Number(p.lucro)||0),0):0); }catch(e){}
+      try{ tabBalances.freebet=(window.freebetsManagerData?.lista||[]).reduce((s,f)=>s+(Number(f.lucroConversao)||0),0); }catch(e){}
+      try{ tabBalances.punter=(Array.isArray(window.punterEntradas)?punterEntradas.reduce((s,p)=>s+(Number(p.resultado||0)),0):0); }catch(e){}
+      try{ tabBalances.cassino=(window.casinoData?.rodadas||[]).reduce((s,r)=>s+(Number(r.valor)||0),0); }catch(e){}
+      try{ tabBalances.clube=(window.clube365Data?.registros||[]).reduce((s,r)=>s+(Number(r.valor||0),0),0); }catch(e){}
+    }
+
+    const clube365Data={periodo:'16/03 a 22/03',metaSemanal:1500,volume:450,bonus:20,contas:[{nome:'BET365 - JOAO',volume:50,bonus:0},{nome:'BET365 - MURILO',volume:300,bonus:15},{nome:'BET365 - PATRICIA',volume:100,bonus:5}]};
+    function getMillisToNextSundayBrasilia(){
+  try{
+    const now=new Date();
+    const utc=now.getTime()+now.getTimezoneOffset()*60000;
+    const brasiliaOffset=-3;
+    const nowBr=new Date(utc+brasiliaOffset*3600000);
+    const day=nowBr.getDay();
+    const daysToSunday=(7-day)%7;
+    const target=new Date(nowBr.getFullYear(),nowBr.getMonth(),nowBr.getDate()+daysToSunday,0,0,0,0);
+    if(target<=nowBr) target.setDate(target.getDate()+7);
+    const diff=target-nowBr;
+    return diff>0?diff:0;
+  }catch(e){return 0;}
+}
+
+let freebetEditingIndex=-1;
+let freebetUtilizandoIndex=-1;
+let casinoRoundType='GRATIS';
+let casinoEditingIndex=-1;
+let punterEditingIndex=-1;
+
+    function atualizarSaldoPlanilha(valor,pessoa){
+      const amount=Number(valor)||0;
+      if(amount<=0) return;
+      if(!window.financeData){ window.financeData={summary:{saldo:0,entradas:0,saidas:0},transactions:[]}; }
+      if(!window.financeData.summary){ window.financeData.summary={saldo:0,entradas:0,saidas:0}; }
+      if(!Array.isArray(window.financeData.transactions)){ window.financeData.transactions=[]; }
+      window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)+amount;
+      window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)+amount;
+      window.financeData.transactions.unshift({tipo:'ENTRADA',categoria:'Lucro conversão Freebet',casa:'FREEBETS',pessoa:pessoa||'GERAL',valor:amount,data:new Date().toLocaleDateString('pt-BR')});
+      const nome=(pessoa||'').toString().trim().toUpperCase();
+      if(nome && window.cadastrosData && Array.isArray(cadastrosData.parceiros)){
+        const parceiro=cadastrosData.parceiros.find(p=>String(p.nome||'').trim().toUpperCase()===nome);
+        if(parceiro){ parceiro.saldo=(Number(parceiro.saldo)||0)+amount; }
+      }
+      try{ if(typeof renderFinance==='function') renderFinance(); }catch(e){}
+      try{ if(typeof renderDashboard==='function') renderDashboard(); }catch(e){}
+      try{ if(typeof updateDashboard==='function') updateDashboard(); }catch(e){}
+    }
+    function salvarUtilizacaoFreebet(){
+      try{
+        if(freebetUtilizandoIndex<0 || !freebetsManagerData.lista[freebetUtilizandoIndex]){ alert('Selecione uma freebet válida.'); return; }
+        const lucroEl=document.getElementById('freebetLucroInput');
+        const lucro=parseFloat((lucroEl?.value||'').toString().replace(',','.'))||0;
+        if(lucro<=0){ alert('Informe o valor da conversão da freebet.'); if(lucroEl) lucroEl.focus(); return; }
+        const item=freebetsManagerData.lista[freebetUtilizandoIndex];
+        const lucroAnterior=Number(item.lucroConversao)||0;
+        if(lucroAnterior>0 && window.financeData?.summary){
+          window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-lucroAnterior;
+          window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-lucroAnterior;
+        }
+        item.status='UTILIZADA';
+        item.lucroConversao=lucro;
+        atualizarSaldoPlanilha(lucro,item.parceiro);
+        rerenderFreebets();
+        closeModal('useFreebetModal');
+      }catch(err){
+        console.error(err);
+        alert('Erro ao salvar a conversão da freebet.');
+      }
+    }
+
+const freebetsManagerData={lista:[{casa:'BET365 - MURILO',codigo:'COD0004',valor:50,status:'PENDENTE',parceiro:'MURILO',gerada:'14/03/2026',expira:'20/03/2026'},{casa:'SPORTINGBET - MURILO',codigo:'COD0012',valor:50,status:'PENDENTE',parceiro:'MURILO',gerada:'14/03/2026',expira:'20/03/2026'},{casa:'SPORTINGBET - MURILO',codigo:'COD0016',valor:50,status:'PENDENTE',parceiro:'MURILO',gerada:'14/03/2026',expira:'20/03/2026'},{casa:'SPORTINGBET - MURILO',codigo:'COD0021',valor:50,status:'PENDENTE',parceiro:'MURILO',gerada:'14/03/2026'}]};
+function renderFreebetsManager(){
+  const total=freebetsManagerData.lista.length;
+  const valor=freebetsManagerData.lista.reduce((a,b)=>a+Number(b.valor||0),0);
+  const pendentes=freebetsManagerData.lista.filter(x=>x.status==='PENDENTE').length;
+  const usadas=freebetsManagerData.lista.filter(x=>x.status==='USADA').length;
+  const expiradas=freebetsManagerData.lista.filter(x=>x.status==='EXPIRADA').length;
+  return `<div class="freebets-shell">
+    <div class="freebet-topstats">
+      <div class="freebet-stat"><small>TOTAL DE FREEBETS</small><strong style="font-size:38px">${total}</strong></div>
+      <div class="freebet-stat"><small>VALOR TOTAL</small><strong class="purple-text" style="font-size:38px">${brl(valor)}</strong></div>
+      <div class="freebet-stat"><small>PENDENTES</small><strong style="font-size:38px;color:#ffbf36">${pendentes}</strong></div>
+      <div class="freebet-stat"><small>UTILIZADAS</small><strong style="font-size:38px;color:#28e8bd">${usadas}</strong></div>
+    </div>
+    <div class="freebet-toolbar">
+      <div class="searchline" style="grid-template-columns:1fr"><input placeholder="Pesquisar por casa, procedimento..."></div>
+      <div class="pill-tabs" style="margin-top:14px"><button class="pill-tab active">TODAS</button><button class="pill-tab">PENDENTES</button><button class="pill-tab">UTILIZADAS</button><button class="pill-tab">EXPIRADAS</button></div>
+      <button class="btn btn-purple full" style="margin-top:14px" id="abrirAddFreebet">＋ ADICIONAR FREEBET</button>
+    </div>
+    <div class="freebet-list">${freebetsManagerData.lista.map((r,i)=>`<div class="freebet-row ${r.status==='UTILIZADA' ? 'used' : ''}"><div class="gift-box">🎁</div><div><div class="freebet-main-title">${r.casa}</div><div class="freebet-meta"># ${r.codigo} • <span class="purple-text">${r.status}</span> • ${r.gerada} <span class="freebet-expira-badge">EXPIRA ${r.expira||"--/--/----"}</span><br>● Parceiro: ${r.parceiro}${r.lucroConversao?`<span class="freebet-profit-note">LUCRO ${brl(r.lucroConversao)}</span>`:''}</div></div><div><div class="freebet-value">${brl(r.valor)}</div><div class="freebet-subvalue">VALOR DA FREEBET</div></div><div class="freebet-actions"><span class="btn-mini status-pending">${r.status}</span><button class="btn-mini status-used" data-freebet-use="${i}">✓ Utilizar</button><button class="btn-mini status-expired" data-freebet-del="${i}">🗑</button></div></div>`).join('')}</div>
+  </div>`;
+}
+
+function renderClube365(){
+      const falta=Math.max(0,clube365Data.metaSemanal-clube365Data.volume);
+      const progresso=Math.min(100,(clube365Data.volume/clube365Data.metaSemanal)*100);
+      return `<div class="clube-shell">
+        <div class="clube-badge">— CLUBE —<div style="font-size:34px;line-height:1;margin-top:6px">BET365</div></div>
+        <div class="center"><div style="text-align:center"><h2 style="font-size:42px;font-weight:900">RELATÓRIO <span style="color:#19d273">CLUBE</span></h2><div class="muted">Performance exclusiva Bet365</div></div></div>
+        <div class="clube-filters"><div class="clube-pill">CONTA • Todas as Contas</div><div class="clube-pill">PERÍODO • ${clube365Data.periodo}</div></div>
+        <div class="clube-resumo">
+          <div class="clube-kpi greenbar"><small>TOTAL DE VOLUME</small><div style="font-size:54px;font-weight:900;margin-top:8px">${brl(clube365Data.volume)}</div><div class="green-text" style="margin-top:6px;font-weight:900">ACUMULADO NO PERÍODO</div></div>
+          <div class="clube-kpi"><small>BÔNUS BETMANO</small><div style="font-size:54px;font-weight:900;margin-top:8px;color:#ffcc31">${brl(clube365Data.bonus)}</div><div class="muted" style="margin-top:6px">CRÉDITOS DE APOSTA</div></div>
+        </div>
+        <div class="clube-progress"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><small>PROGRESSO DO CLUBE</small><div style="font-size:28px;font-weight:900;margin-top:6px">Falta ${brl(falta)} para bater o semanal</div><div class="muted">Bônus total garantido: ${brl(clube365Data.bonus)} em ${clube365Data.contas.length} conta(s)</div></div><div class="pill green">${progresso.toFixed(0)}%</div></div><div class="progress-track"><div class="progress-fill" style="width:${progresso}%"></div></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#8e87a9"><span>${brl(0)}</span><span class="green-text">META ${brl(clube365Data.metaSemanal)}</span><span>${brl(1000)}</span></div></div>
+        <div><div class="muted" style="font-weight:900;letter-spacing:.15em;margin-bottom:10px">— RESUMO POR CONTA</div><div class="clube-accounts">${clube365Data.contas.map(c=>`<div class="clube-account"><small style="color:#19d273">CONTA BET365</small><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0 14px"><strong style="font-size:28px">${c.nome}</strong><strong style="color:#ffcc31;font-size:28px">${brl(c.bonus)}</strong></div><div class="muted">VOLUME</div><div style="font-size:44px;font-weight:900;margin-top:6px">${brl(c.volume)}</div><div class="progress-track" style="margin-top:14px;height:8px"><div class="progress-fill" style="width:${Math.min(100,(c.volume/clube365Data.metaSemanal)*100)}%"></div></div></div>`).join('')}</div></div>
+      </div>`;
+    }
+
+    let transacaoAtual={tipo:'deposito',index:null};
+    let freebetAtualIndex=null;
+    function abrirFreebet(index){
+      freebetAtualIndex=index;
+      const casa=cadastrosData.casas[index];
+      document.getElementById('freebetSubtitulo').textContent='Defina o saldo de freebet de '+casa.nome;
+      document.getElementById('freebetValor').value=String(casa.freebet||0);
+      setTimeout(()=>document.getElementById('freebetValor')?.select(),0);
+      openModal('freebetModal');
+    }
+    document.getElementById('confirmarFreebetBtn')?.addEventListener('click',()=>{
+      if(freebetAtualIndex===null) return;
+      cadastrosData.casas[freebetAtualIndex].freebet=parseFloat(document.getElementById('freebetValor').value)||0;
+      closeModal('freebetModal');
+      const html=renderGerenciarCasas();
+      const casasPage=document.getElementById('casasPageContent'); if(casasPage) casasPage.innerHTML=html;
+      setTimeout(ativarAcoesCasas,0);
+    });
+    function abrirTransacao(tipo,index){
+      transacaoAtual={tipo,index};
+      const casa=cadastrosData.casas[index];
+      document.getElementById('transacaoTitulo').textContent=tipo==='deposito'?'DEPOSITAR SALDO':'SACAR SALDO';
+      document.getElementById('transacaoSubtitulo').textContent=(tipo==='deposito'?'Quanto deseja depositar em ':'Quanto deseja sacar de ')+casa.nome+'?';
+      document.getElementById('transacaoIcon').textContent=tipo==='deposito'?'↑':'↓';
+      document.getElementById('transacaoIcon').style.background=tipo==='deposito'?'radial-gradient(circle at center, rgba(18,221,117,.24), rgba(18,221,117,.08))':'radial-gradient(circle at center, rgba(255,91,104,.24), rgba(255,91,104,.08))';
+      document.getElementById('transacaoIcon').style.color=tipo==='deposito'?'#1af0c0':'#ff6f7d';
+      document.getElementById('transacaoTitulo').style.color=tipo==='deposito'?'#1af0c0':'#ff6f7d';
+      document.getElementById('confirmarTransacaoBtn').textContent=tipo==='deposito'?'CONFIRMAR DEPÓSITO':'CONFIRMAR SAQUE';
+      document.getElementById('confirmarTransacaoBtn').className=tipo==='deposito'?'btn btn-green':'btn btn-red';
+      document.getElementById('transacaoValor').value='';
+      openModal('transacaoModal');
+    }
+    document.getElementById('confirmarTransacaoBtn')?.addEventListener('click',()=>{
+      if(transacaoAtual.index===null) return;
+      const valor=parseFloat(document.getElementById('transacaoValor').value)||0;
+      const casa=cadastrosData.casas[transacaoAtual.index];
+      if(transacaoAtual.tipo==='deposito') casa.saldo += valor; else casa.saldo = Math.max(0, casa.saldo - valor);
+      closeModal('transacaoModal');
+      const html=renderGerenciarCasas();
+      const casasPage=document.getElementById('casasPageContent'); if(casasPage) casasPage.innerHTML=html;
+      setTimeout(ativarAcoesCasas,0);
+    });
+
+    document.querySelectorAll('[data-report]').forEach(item=>item.addEventListener('click',()=>{
+      const tipo=item.dataset.report;
+      if(tipo==='diario'){
+        const html=renderListaRegistros([
+          ['11/04/2026','Punter','R$ 328,20'],['11/04/2026','Procedimentos','R$ 100,50'],['11/04/2026','Cassino','R$ 268,00']
+        ],r=>`<div class="record"><div><h3>${r[0]}</h3><div class="muted">Data</div></div><div><h3>${r[1]}</h3><div class="muted">Origem</div></div><div><span class="pill green">FECHADO</span></div><div><strong class="green-text">${r[2]}</strong></div><div></div></div>`);
+        abrirDetalhe('Relatório Diário','Resultados consolidados do dia',html);
+      }
+      if(tipo==='mensal'){
+        const html=`<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><small>GANHO DO MÊS</small><strong class="green-text">R$ 3.674,22</strong></div><div class="card kpi"><small>FINALIZADOS</small><strong>179</strong></div><div class="card kpi"><small>ROI MÉDIO</small><strong class="purple-text">14,8%</strong></div></div><div class="note">Resumo mensal visual conforme o estilo do sistema.</div>`;
+        abrirDetalhe('Relatório Mensal','Visão geral do mês atual',html);
+      }
+      if(tipo==='clientes'){
+        const html=renderListaRegistros([['Cliente João','R$ 4.280,00','CPF 001'],['Cliente Marcos','R$ 3.150,00','CPF 002']],r=>`<div class="record"><div><h3>${r[0]}</h3><div class="muted">Cliente</div></div><div><h3>${r[2]}</h3><div class="muted">Conta</div></div><div><span class="pill purple">ATIVO</span></div><div><strong class="green-text">${r[1]}</strong></div><div></div></div>`);
+        abrirDetalhe('Relatório Clientes','Ganhos por CPF / contas',html);
+      }
+      if(tipo==='clube'){
+        closeModal('relatoriosModal');
+        openPage('clube365');
+        const wrap=document.getElementById('clube365Content');
+        if(wrap){wrap.innerHTML=renderClube365();startClubeResetCountdown();}
+      }
+      if(tipo==='freebets'){
+        closeModal('relatoriosModal');
+        openPage('freebetsManager');
+        const wrap=document.getElementById('freebetsManagerContent');
+        if(wrap){wrap.innerHTML=renderFreebetsManager(); setTimeout(bindFreebetManagerActions,0);}
+      }
+      if(tipo==='punter'){
+        const html=`<div class="note">Esse relatório usa as entradas já lançadas no punter.</div>`+document.getElementById('punterRecords').outerHTML;
+        abrirDetalhe('Relatório Punter','Contabilidade das entradas punter',html);
+      }
+    }));
+
+    document.querySelectorAll('[data-cadastro]').forEach(item=>item.addEventListener('click',()=>{
+      const tipo=item.dataset.cadastro;
+      if(tipo==='casas'){
+        closeModal('cadastrosModal');
+        openPage('casas');
+        document.querySelectorAll('.topnav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='casas'));
+        const casasPage=document.getElementById('casasPageContent');
+        if(casasPage) casasPage.innerHTML=renderGerenciarCasas();
+        setTimeout(ativarAcoesCasas,0);
+      }
+      if(tipo==='parceiros'){
+        abrirDetalhe('Cadastro de Parceiros','Gerencie seus parceiros',renderGerenciarParceiros());
+        setTimeout(ativarAcoesParceiros,0);
+      }
+      if(tipo==='despesas'){
+        const html=`<div class="form-grid"><div class="field"><label>Descrição</label><input id="novaDespesaNome" placeholder="Ex.: Comissão abril"></div><div class="field"><label>Valor</label><input id="novaDespesaValor" type="number" step="0.01" placeholder="150"></div></div><div class="action-row"><button class="btn btn-green full" id="salvarDespesaBtn">Salvar despesa</button></div><div id="listaDespesasWrap">${renderListaRegistros(cadastrosData.despesas,r=>`<div class="record"><div><h3>${r.nome}</h3><div class="muted">Despesa cadastrada</div></div><div><h3>${brl(r.valor)}</h3><div class="muted">Valor</div></div><div><span class="pill red">CUSTO</span></div><div><strong class="red-text">${brl(r.valor)}</strong></div><div></div></div>`)}</div>`;
+        abrirDetalhe('Gestão de Despesas','Controle parcerias, VIP e mais',html);
+        setTimeout(()=>{document.getElementById('salvarDespesaBtn')?.addEventListener('click',()=>{const nome=document.getElementById('novaDespesaNome').value.trim();const valor=parseFloat(document.getElementById('novaDespesaValor').value)||0;if(!nome||!valor)return;cadastrosData.despesas.unshift({nome,valor});document.getElementById('listaDespesasWrap').innerHTML=renderListaRegistros(cadastrosData.despesas,r=>`<div class="record"><div><h3>${r.nome}</h3><div class="muted">Despesa cadastrada</div></div><div><h3>${brl(r.valor)}</h3><div class="muted">Valor</div></div><div><span class="pill red">CUSTO</span></div><div><strong class="red-text">${brl(r.valor)}</strong></div><div></div></div>`);document.getElementById('novaDespesaNome').value='';document.getElementById('novaDespesaValor').value='';});},0);
+      }
+      if(tipo==='notas'){
+        const html=`<div class="field"><label>Nova anotação</label><textarea id="novaNotaTexto" placeholder="Digite sua anotação..."></textarea></div><div class="action-row"><button class="btn btn-green full" id="salvarNotaBtn">Salvar nota</button></div><div id="listaNotasWrap">${renderListaRegistros(cadastrosData.notas,r=>`<div class="record"><div><h3>${r}</h3><div class="muted">Anotação pessoal</div></div><div></div><div><span class="pill orange">NOTA</span></div><div></div><div></div></div>`)}</div>`;
+        abrirDetalhe('Bloco de Notas','Suas anotações pessoais',html);
+        setTimeout(()=>{document.getElementById('salvarNotaBtn')?.addEventListener('click',()=>{const texto=document.getElementById('novaNotaTexto').value.trim();if(!texto)return;cadastrosData.notas.unshift(texto);document.getElementById('listaNotasWrap').innerHTML=renderListaRegistros(cadastrosData.notas,r=>`<div class="record"><div><h3>${r}</h3><div class="muted">Anotação pessoal</div></div><div></div><div><span class="pill orange">NOTA</span></div><div></div><div></div></div>`);document.getElementById('novaNotaTexto').value='';});},0);
+      }
+    }));
+
+    function updateCalc(){
+      const odd1=parseFloat(document.getElementById('odd1').value)||0;
+      const odd2=parseFloat(document.getElementById('odd2').value)||0;
+      const stake1=parseFloat(document.getElementById('stake1').value)||0;
+      let stake2=odd2>0?(odd1*stake1)/odd2:0;
+      const retorno1=odd1*stake1; const retorno2=odd2*stake2; const lucro=Math.min(retorno1,retorno2)-(stake1+stake2); const total=stake1+stake2; const roi=total>0?(lucro/total)*100:0;
+      document.getElementById('stake2').value=stake2.toFixed(2); document.getElementById('totalInvestido').textContent=brl(total); document.getElementById('roiMedio').textContent=roi.toFixed(2).replace('.',',')+'%'; document.getElementById('tOdd1').textContent=odd1.toFixed(2); document.getElementById('tOdd2').textContent=odd2.toFixed(2); document.getElementById('tStake1').textContent=brl(stake1); document.getElementById('tStake2').textContent=brl(stake2); document.querySelectorAll('.calc-lucro').forEach(td=>td.textContent=brl(lucro));
+    }
+    ['odd1','odd2','stake1'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateCalc));
+    document.getElementById('limparCalc')?.addEventListener('click',()=>{document.getElementById('odd1').value='0';document.getElementById('odd2').value='0';document.getElementById('stake1').value='0';updateCalc();});
+    document.getElementById('salvarCalculo')?.addEventListener('click',()=>{alert('Cálculo salvo na demo visual. Próximo passo é persistir em banco.');});
+    updateCalc();
+
+
+    const procedimentos=[
+      {tipo:'🎯 SUPER ODD',jogo:'PORTLAND X LOS ANGELES',data:'11/04/2026',tag:'ESTRELABET - MARCELO',stake:307,odd:2.00,status:'open',lucro:307},
+      {tipo:'🏀 NBA',jogo:'JOSH OKOGIE MENOS DE 3.5 REBOTES',data:'11/04/2026',tag:'BET365 - MARCELO',stake:60,odd:2.02,status:'green',lucro:61.20},
+      {tipo:'🏀 NBA',jogo:'MARK WILLIAMS 5+ PONTOS 7+ REBOTES',data:'11/04/2026',tag:'BET365 - MARCELO',stake:40,odd:2.10,status:'red',lucro:-40},
+      {tipo:'🏀 NBA',jogo:'NEEMIAS QUETA 15+ PONTOS 10+ REBOTES 3+ ASSISTÊNCIAS',data:'11/04/2026',tag:'BET365 - MARCELO',stake:10,odd:16.00,status:'red',lucro:-10},
+      {tipo:'🏀 NBA',jogo:'FRANZ MAGNER 6+ REBOTES E ASSISTÊNCIAS',data:'11/04/2026',tag:'BET365 - MARCELO',stake:60,odd:2.10,status:'red',lucro:-60}
+    ];
+
+    function renderProcedimentos(){
+      const wrap=document.getElementById('procedimentosRecords');
+      const term=(document.getElementById('procSearch')?.value||'').toLowerCase().trim();
+      const filtro=document.getElementById('procFiltro')?.value||'todos';
+      wrap.innerHTML='';
+      procedimentos
+        .filter(item => (!term || item.jogo.toLowerCase().includes(term) || item.tag.toLowerCase().includes(term)))
+        .filter(item => filtro==='todos' ? true : item.status===filtro)
+        .forEach((item,i)=>{
+          const resultLabel=item.status==='green'?'WIN (GREEN)':item.status==='red'?'LOSS (RED)':'EM ABERTO';
+          const resultClass=item.status==='green'?'proc-status-green':item.status==='red'?'proc-status-red':'proc-status-open';
+          const valueClass=item.status==='red'?'red-text':'green-text';
+          const lucroTexto=item.status==='red'?brl(-Math.abs(item.stake)):brl(item.lucro);
+          const card=document.createElement('div');
+          card.className='proc-card';
+          card.innerHTML=`
+            <div>
+              <small class="orange-text">${item.tipo}</small>
+              <div class="proc-title">${item.jogo}</div>
+              <div class="muted">${item.data}</div>
+              <div class="proc-tag">${item.tag}</div>
+            </div>
+            <div class="proc-meta">
+              <small>INVESTIMENTO / ODD</small>
+              <h3>${brl(item.stake)} @ ${Number(item.odd).toFixed(2)}</h3>
+            </div>
+            <div class="proc-meta">
+              <small>RESULTADO</small>
+              <div class="${resultClass}">${resultLabel}</div>
+            </div>
+            <div class="proc-meta">
+              <small>LUCRO/PERDA</small>
+              <div class="${valueClass}">${lucroTexto}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-sm btn-green" data-proc-green="${i}">GREEN</button>
+              <button class="btn-sm btn-red" data-proc-red="${i}">RED</button>
+              <button class="danger-icon" data-proc-del="${i}">🗑</button>
+            </div>`;
+          wrap.appendChild(card);
+        });
+      document.querySelectorAll('[data-proc-green]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.procGreen;procedimentos[i].status='green';if(procedimentos[i].lucro<=0)procedimentos[i].lucro=procedimentos[i].stake*(procedimentos[i].odd-1);pushGlobalLog('ENTRADA','Relatórios',procedimentos[i].casa1||procedimentos[i].casa||'RELATÓRIOS',procedimentos[i].parceiro||'',Number(procedimentos[i].lucro||0));renderProcedimentos();updateDashboard();});
+      document.querySelectorAll('[data-proc-red]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.procRed;procedimentos[i].status='red';procedimentos[i].lucro=-Math.abs(procedimentos[i].stake);renderProcedimentos();updateDashboard();});
+      document.querySelectorAll('[data-proc-del]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.procDel;procedimentos.splice(i,1);renderProcedimentos();updateDashboard();});
+    }
+
+    function addProcedimento(statusOverride){
+      const stake=parseFloat(document.getElementById('procStakeNovo').value)||0;
+      const odd=parseFloat(document.getElementById('procOddNovo').value)||0;
+      let lucro=parseFloat(document.getElementById('procLucroNovo').value)||0;
+      const status=statusOverride || document.getElementById('procStatusNovo').value;
+      const item={
+        tipo:document.getElementById('procTipoNovo').value,
+        jogo:document.getElementById('procJogoNovo').value||'NOVO PROCEDIMENTO',
+        data:new Date(document.getElementById('procDataNovo').value).toLocaleDateString('pt-BR'),
+        tag:document.getElementById('procTagNovo').value||'SEM TAG',
+        stake,odd,status,lucro
+      };
+      if(status==='red') item.lucro=-Math.abs(stake);
+      if(status==='green' && lucro<=0) item.lucro=stake*(odd-1);
+      procedimentos.unshift(item);
+      try{
+        const isBet365=(item.tag||'').toUpperCase().includes('BET365');
+        if(isBet365){
+          if(typeof clube365Data!=='undefined'){
+            clube365Data.volume+=Number(item.stake||0);
+            const wrap=document.getElementById('clube365Content');
+            if(wrap && document.getElementById('clube365').classList.contains('active')){
+              wrap.innerHTML=renderClube365();
+            }
+          }
+        }
+      }catch(e){}
+      if((novo.status||'').toLowerCase()==='green' || (novo.status||'').toLowerCase()==='green'){ pushGlobalLog('ENTRADA','Relatórios',novo.casa1||novo.casa||'RELATÓRIOS',novo.parceiro||'',Number(novo.lucro||0)); } renderProcedimentos(); updateDashboard(); closeModal('procedimentoModal');
+    }
+    document.getElementById('salvarNovoProcedimento')?.addEventListener('click',()=>addProcedimento('open'));
+    document.getElementById('salvarNovoProcedimentoGreen')?.addEventListener('click',()=>addProcedimento('green'));
+    document.getElementById('salvarNovoProcedimentoRed')?.addEventListener('click',()=>addProcedimento('red'));
+
+    const punterEntradas=[
+      {liga:'SUPER ODD',jogo:'PORTLAND X LOS ANGELES',data:'11/04/2026',casa:'ESTRELABET - MARCELO',stake:307,odd:2.00,status:'green',lucro:307},
+      {liga:'NBA',jogo:'JOSH OKOGIE MENOS DE 3.5 REBOTES',data:'11/04/2026',casa:'BET365 - MARCELO',stake:60,odd:2.02,status:'green',lucro:61.20},
+      {liga:'NBA',jogo:'MARK WILLIAMS 5+ PONTOS 7+ REBOTES',data:'11/04/2026',casa:'BET365 - MARCELO',stake:40,odd:2.10,status:'red',lucro:-40}
+    ];
+
+    function statusHtml(status){
+      if(status==='green') return '<span class="pill green">GREEN</span>';
+      if(status==='red') return '<span class="pill red">RED</span>';
+      return '<span class="pill purple">EM CURSO</span>';
+    }
+
+    function renderPunter(){
+      const wrap=document.getElementById('punterRecords');
+      wrap.innerHTML='';
+      punterEntradas.forEach((item,i)=>{
+        const ganhoTexto=item.status==='red'?brl(-Math.abs(item.stake)):brl(item.lucro);
+        const resultLabel=item.status==='open'?'EM ABERTO':item.status==='green'?'WIN (GREEN)':'LOSS (RED)';
+        const resultClass=item.status==='green'?'green':item.status==='red'?'red':'purple';
+        const valueClass=item.status==='red'?'red-text':'green-text';
+        const div=document.createElement('div');
+        div.className='record';
+        div.innerHTML=`<div><small class="orange-text">🏀 ${item.liga}</small><h3>${item.jogo}</h3><div class="muted">${item.data}</div><div class="note">${item.casa}</div></div><div><small class="faint">INVESTIMENTO / ODD</small><h3>${brl(item.stake)} @ ${Number(item.odd).toFixed(2)}</h3></div><div><span class="pill ${resultClass}">${resultLabel}</span></div><div><strong class="${valueClass}">${ganhoTexto}</strong></div><div class="record-actions"><button class="btn-sm btn-green" data-punter-green="${i}">GREEN</button><button class="btn-sm btn-red" data-punter-red="${i}">RED</button><button class="btn-sm btn-dark" data-punter-edit="${i}">EDITAR</button><button class="btn-sm btn-dark" data-punter-del="${i}">APAGAR</button></div>`;
+        wrap.appendChild(div);
+      });
+
+    }
+
+    function updatePunterKPIs(){
+      const total=punterEntradas.length;
+      const aberto=punterEntradas.filter(x=>x.status==='open').length;
+      const investido=punterEntradas.reduce((a,b)=>a+Number(b.stake||0),0);
+      const lucro=punterEntradas.reduce((a,b)=>a+(b.status==='red'?-Math.abs(b.stake):Number(b.lucro||0)),0);
+      const roi=investido?((lucro/investido)*100):0;
+      const green=punterEntradas.filter(x=>x.status==='green').length;
+      const red=punterEntradas.filter(x=>x.status==='red').length;
+      document.getElementById('punterTotal').textContent=String(total);
+      document.getElementById('punterAberto').textContent=String(aberto);
+      document.getElementById('punterInvestido').textContent=brl(investido);
+      document.getElementById('punterLucro').textContent=brl(lucro);
+      document.getElementById('punterRoi').textContent=(roi>=0?'+':'')+roi.toFixed(2).replace('.',',')+'%';
+      document.getElementById('punterResume').textContent=`${green} GREEN • ${red} RED`;
+    }
+
+    
+    function updateTabBalanceBadges(){
+      recalcTabBalances();
+      const map={saldoAbaProcedimentos:tabBalances.procedimentos,saldoAbaFreebet:tabBalances.freebet,saldoAbaPunter:tabBalances.punter,saldoAbaCassino:tabBalances.cassino,saldoAbaClube:tabBalances.clube};
+      Object.entries(map).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.textContent=brl(Number(val)||0); });
+    }
+
+    
+    function renderDashboardLog(){
+      const el=document.getElementById('dashboardLogList');
+      if(!el) return;
+      const txs=Array.isArray(window.financeData?.transactions)?financeData.transactions.slice(0,12):[];
+      if(!txs.length){ el.innerHTML='<div class="procedimentos-empty">Nenhuma movimentação registrada ainda.</div>'; return; }
+      el.innerHTML=txs.map(t=>{
+        const isUp=String(t.tipo||'').toUpperCase()==='ENTRADA';
+        const titulo=t.categoria||'Movimentação';
+        const detalhe=[t.casa||'',t.pessoa||''].filter(Boolean).join(' • ');
+        return `<div class="log-row"><div class="log-date">${t.data||'-'}</div><div class="log-main"><div class="log-title">${titulo}</div><div class="log-sub">${detalhe||'Saldo global'}</div></div><div class="log-value ${isUp?'log-up':'log-down'}">${isUp?'+':'-'} ${brl(Math.abs(Number(t.valor)||0))}</div></div>`;
+      }).join('');
+    }
+
+    function updateDashboard(){
+      const ativos=procedimentos.filter(x=>x.status==='open').length;
+      const finalizados=procedimentos.filter(x=>x.status!=='open').length + punterEntradas.filter(x=>x.status!=='open').length;
+      const txs=Array.isArray(window.financeData?.transactions)?financeData.transactions:[];
+      const globalSaldo=Number(window.financeData?.summary?.saldo||0);
+      const hoje=(new Date()).toLocaleDateString('pt-BR');
+      const globalDia=txs.filter(t=>String(t.data||'')===hoje && String(t.tipo||'').toUpperCase()==='ENTRADA').reduce((a,b)=>a+Number(b.valor||0),0);
+      let mesRef,anoRef;
+      const filtro=document.getElementById('dashboardMonthFilter');
+      if(filtro && filtro.value){ const parts=filtro.value.split('-'); anoRef=Number(parts[0]); mesRef=Number(parts[1]); }
+      if(!mesRef || !anoRef){ const agora=new Date(); mesRef=agora.getMonth()+1; anoRef=agora.getFullYear(); }
+      const globalMes=txs.filter(t=>{ const s=String(t.data||''); const parts=s.split('/'); if(parts.length!==3) return false; const m=Number(parts[1]); const y=Number(parts[2]); return m===mesRef && y===anoRef && String(t.tipo||'').toUpperCase()==='ENTRADA'; }).reduce((a,b)=>a+Number(b.valor||0),0);
+      const elA=document.getElementById('kpiAbertos'); if(elA) elA.textContent=String(ativos);
+      const elF=document.getElementById('kpiFinalizados'); if(elF) elF.textContent=String(finalizados);
+      const elD=document.getElementById('kpiDia'); if(elD) elD.textContent=brl(globalDia);
+      const elM=document.getElementById('kpiMes'); if(elM) elM.textContent=brl(globalMes);
+      const elT=document.getElementById('kpiTotal'); if(elT) elT.textContent=brl(globalSaldo);
+      const dashSaldo=document.getElementById('dashSaldo'); if(dashSaldo) dashSaldo.textContent=brl(globalSaldo);
+      try{ updateTabBalanceBadges(); }catch(e){}
+      try{ renderDashboardLog(); }catch(e){}
+    }
+
+    function addEntrada(statusOverride){
+      const stake=parseFloat(document.getElementById('entradaStake').value)||0;
+      const odd=parseFloat(document.getElementById('entradaOdd').value)||0;
+      let lucro=parseFloat(document.getElementById('entradaLucro').value)||0;
+      const status=statusOverride || document.getElementById('entradaStatus').value;
+      const entrada={liga:document.getElementById('entradaLiga').value||'PUNTER',jogo:document.getElementById('entradaJogo').value||'Nova entrada',data:new Date(document.getElementById('entradaData').value).toLocaleDateString('pt-BR'),casa:document.getElementById('entradaCasa').value||'CASA',stake,odd,status,lucro};
+      if(status==='red') entrada.lucro=-Math.abs(stake);
+      if(status==='green' && lucro<=0) entrada.lucro=stake*(odd-1);
+      if(punterEditingIndex>=0 && punterEntradas[punterEditingIndex]){
+        const anterior=punterEntradas[punterEditingIndex];
+        if(anterior.status==='green'){
+          const valorAnterior=Math.abs(Number(anterior.lucro)||0);
+          if(window.financeData?.summary){ window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-valorAnterior; window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-valorAnterior; }
+          if(Array.isArray(window.financeData?.transactions)){ const idx=window.financeData.transactions.findIndex(t=>String(t.categoria||'')==='Punter Green' && Number(t.valor||0)===valorAnterior); if(idx>=0) window.financeData.transactions.splice(idx,1); }
+        }
+        punterEntradas[punterEditingIndex]=entrada;
+      } else {
+        punterEntradas.unshift(entrada);
+      }
+      if(status==='green'){ pushGlobalLog('ENTRADA','Punter Green',entrada.casa||'PUNTER','',Number(entrada.lucro||0)); }
+      punterEditingIndex=-1;
+      renderProcedimentos(); renderPunter(); updatePunterKPIs(); updateDashboard(); try{ updateTabBalanceBadges(); }catch(e){} closeModal('entradaModal');
+    }
+    document.getElementById('salvarEntradaAberta')?.addEventListener('click',()=>addEntrada('open'));
+    document.getElementById('salvarEntradaGreen')?.addEventListener('click',()=>addEntrada('green'));
+    document.getElementById('salvarEntradaRed')?.addEventListener('click',()=>addEntrada('red'));
+
+    const commonGrid={color:'#6e648b'};
+    new Chart(document.getElementById('dashChart'),{type:'line',data:{labels:['1','2','3','4','5','6','7','8','9','10','11'],datasets:[{label:'Lucro',data:[390,210,430,95,790,540,520,240,360,-20,265],borderColor:'#10dd75',backgroundColor:'rgba(16,221,117,.15)',fill:true,tension:.38,borderWidth:3,pointRadius:2}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:commonGrid,grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:commonGrid,grid:{color:'rgba(255,255,255,.05)'}}}}});
+    new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:['Ativos','Finalizados'],datasets:[{data:[4,179],backgroundColor:['#3c82ff','#10dd75'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#d7d0ee'}}},cutout:'72%'}});
+    new Chart(document.getElementById('punterChart'),{type:'line',data:{labels:['01/04','02/04','03/04','04/04','05/04','06/04','07/04','08/04','09/04','10/04'],datasets:[{label:'Lucro Acumulado',data:[40,380,210,470,290,360,940,760,1010,1183],borderColor:'#10dd75',backgroundColor:'rgba(16,221,117,.12)',fill:true,tension:.35,borderWidth:3,pointRadius:0}]},options:{plugins:{legend:{labels:{color:'#d7d0ee'}}},scales:{x:{ticks:commonGrid,grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:commonGrid,grid:{color:'rgba(255,255,255,.05)'}}}}});
+
+
+
+    renderProcedimentos();
+    renderPunter();
+    updatePunterKPIs();
+    const monthEl=document.getElementById('dashboardMonthFilter'); if(monthEl && !monthEl.value){ const now=new Date(); monthEl.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`; }
+    monthEl?.addEventListener('change',()=>updateDashboard());
+    updateDashboard();
+    const casasPage=document.getElementById('casasPageContent'); if(casasPage){casasPage.innerHTML=renderGerenciarCasas(); setTimeout(ativarAcoesCasas,0);}
+  
+    function rerenderFreebets(){
+      const wrap=document.getElementById('freebetsManagerContent');
+      if(wrap){wrap.innerHTML=renderFreebetsManager(); setTimeout(bindFreebetManagerActions,0);}
+    }
+    function bindFreebetManagerActions(){
+      const partnerOptions=['<option value="">Selecione um parceiro</option>'].concat((cadastrosData.parceiros||[]).map(p=>`<option value="${p.nome}">${p.nome}</option>`)).join('');
+      const pessoaSelect=document.getElementById('freebetPessoaInput');
+      if(pessoaSelect){ pessoaSelect.innerHTML=partnerOptions; }
+      const editPessoaSelect=document.getElementById('editFreebetPessoaInput');
+      if(editPessoaSelect){ editPessoaSelect.innerHTML=partnerOptions; }
+      const openBtn=document.getElementById('abrirAddFreebet');
+      if(openBtn && !openBtn.dataset.bound){ openBtn.dataset.bound='1'; openBtn.onclick=()=>openModal('addFreebetModal'); }
+      const saveBtn=document.getElementById('salvarFreebetManual');
+      if(saveBtn && !saveBtn.dataset.bound){ saveBtn.dataset.bound='1'; saveBtn.onclick=()=>{
+        const casa=(document.getElementById('freebetCasaInput')?.value||'').trim();
+        const pessoa=(document.getElementById('freebetPessoaInput')?.value||'').trim();
+        const valor=parseFloat(document.getElementById('freebetValorInput')?.value)||0;
+        if(!casa||!pessoa||valor<=0){ alert('Preencha casa, pessoa e valor da freebet.'); return; }
+        const codigo='COD'+String(1000+freebetsManagerData.lista.length+1);
+        const expiraRaw=document.getElementById('freebetExpiraInput')?.value||''; const expira=expiraRaw?new Date(expiraRaw+'T00:00:00').toLocaleDateString('pt-BR'):'--/--/----'; freebetsManagerData.lista.unshift({casa:`${casa} - ${pessoa}`,codigo,valor,status:'PENDENTE',parceiro:pessoa.toUpperCase(),gerada:new Date().toLocaleDateString('pt-BR'),expira});
+        closeModal('addFreebetModal');
+        const casaEl=document.getElementById('freebetCasaInput'); const pessoaEl=document.getElementById('freebetPessoaInput'); const valorEl=document.getElementById('freebetValorInput');
+        const expiraEl=document.getElementById('freebetExpiraInput'); if(casaEl) casaEl.value=''; if(pessoaEl) pessoaEl.value=''; if(valorEl) valorEl.value=''; if(expiraEl) expiraEl.value='';
+        rerenderFreebets();
+      }; }
+      document.querySelectorAll('[data-freebet-use]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.freebetUse; const item=freebetsManagerData.lista[i]; if(!item) return; freebetUtilizandoIndex=i; const lucroEl=document.getElementById('freebetLucroInput'); const infoEl=document.getElementById('freebetUseInfo'); if(lucroEl) lucroEl.value=(Number(item.lucroConversao)||''); if(infoEl) infoEl.textContent=`${item.casa} • FREEBET ${brl(item.valor)}`; openModal('useFreebetModal'); if(lucroEl) setTimeout(()=>lucroEl.focus(),60);});
+      document.querySelectorAll('[data-freebet-edit]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.freebetEdit; const item=freebetsManagerData.lista[i]; if(!item) return; freebetEditingIndex=i; document.getElementById('editFreebetCasaInput').value=(item.casa||'').split(' - ')[0]||item.casa||''; document.getElementById('editFreebetPessoaInput').value=item.parceiro||''; document.getElementById('editFreebetValorInput').value=item.valor||''; const parts=(item.expira||'').split('/'); document.getElementById('editFreebetExpiraInput').value=parts.length===3?`${parts[2]}-${parts[1]}-${parts[0]}`:''; openModal('editFreebetModal');});
+      document.querySelectorAll('[data-freebet-del]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.freebetDel; if(freebetsManagerData.lista[i]) freebetsManagerData.lista.splice(i,1); rerenderFreebets();});
+      const saveEditBtn=document.getElementById('salvarEdicaoFreebet'); if(saveEditBtn && !saveEditBtn.dataset.bound){ saveEditBtn.dataset.bound='1'; saveEditBtn.onclick=()=>{ if(freebetEditingIndex<0 || !freebetsManagerData.lista[freebetEditingIndex]) return; const casa=(document.getElementById('editFreebetCasaInput')?.value||'').trim(); const pessoa=(document.getElementById('editFreebetPessoaInput')?.value||'').trim(); const valor=parseFloat(document.getElementById('editFreebetValorInput')?.value)||0; const expRaw=document.getElementById('editFreebetExpiraInput')?.value||''; if(!casa||!pessoa||valor<=0){ alert('Preencha casa, pessoa e valor da freebet.'); return; } const expira=expRaw?new Date(expRaw+'T00:00:00').toLocaleDateString('pt-BR'):'--/--/----'; freebetsManagerData.lista[freebetEditingIndex]={...freebetsManagerData.lista[freebetEditingIndex],casa:`${casa} - ${pessoa}`,parceiro:pessoa,valor,expira}; closeModal('editFreebetModal'); freebetEditingIndex=-1; rerenderFreebets(); }; }
+      const confirmUseBtn=document.getElementById('confirmarUsoFreebet'); if(confirmUseBtn && !confirmUseBtn.dataset.bound){ confirmUseBtn.dataset.bound='1'; confirmUseBtn.onclick=(e)=>{ if(e) e.preventDefault(); salvarUtilizacaoFreebet(); }; }
+      const casinoOpenBtn=document.getElementById('abrirNovaRodadaCasino');
+      if(casinoOpenBtn && !casinoOpenBtn.dataset.bound){ casinoOpenBtn.dataset.bound='1'; casinoOpenBtn.onclick=()=>{ const partnerOptions=['<option value="">Selecione um parceiro</option>'].concat((cadastrosData.parceiros||[]).map(p=>`<option value="${p.nome}">${p.nome}</option>`)).join(''); const parceiroSel=document.getElementById('casinoParceiroInput'); if(parceiroSel) parceiroSel.innerHTML=partnerOptions; const dataEl=document.getElementById('casinoDataInput'); if(dataEl && !dataEl.value){ const n=new Date(); dataEl.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; } openModal('casinoRoundModal'); } }
+      document.querySelectorAll('[data-casino-type]').forEach(btn=>{ if(!btn.dataset.bound){ btn.dataset.bound='1'; btn.onclick=()=>{ casinoRoundType=btn.dataset.casinoType||'GRATIS'; document.querySelectorAll('[data-casino-type]').forEach(b=>b.classList.toggle('active',b===btn)); }; } });
+      const registrarRodadaBtn=document.getElementById('registrarCasinoRodada');
+      if(registrarRodadaBtn && !registrarRodadaBtn.dataset.bound){ registrarRodadaBtn.dataset.bound='1'; registrarRodadaBtn.onclick=()=>{ const parceiro=(document.getElementById('casinoParceiroInput')?.value||'').trim(); const casa=(document.getElementById('casinoCasaInput')?.value||'').trim(); const jogo=(document.getElementById('casinoJogoInput')?.value||'').trim(); const data=(document.getElementById('casinoDataInput')?.value||'').trim(); const valor=parseFloat(document.getElementById('casinoValorInput')?.value)||0; if(!parceiro||!casa||!jogo||!data){ alert('Preencha parceiro, casa, jogo e data da rodada.'); return; } if(!window.casinoData){ window.casinoData={rodadas:[]}; } if(!Array.isArray(casinoData.rodadas)){ casinoData.rodadas=[]; } const payload={parceiro,casa,jogo,data,valor,tipo:casinoRoundType,resultado:'lucro'}; if(casinoEditingIndex>=0 && casinoData.rodadas[casinoEditingIndex]){ const anterior=Number(casinoData.rodadas[casinoEditingIndex].valor)||0; if(window.financeData?.summary){ window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-anterior; window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-anterior; } casinoData.rodadas[casinoEditingIndex]=payload; } else { casinoData.rodadas.unshift(payload); } adicionarLucroCassino(valor,parceiro); closeModal('casinoRoundModal'); const p1=document.getElementById('casinoParceiroInput'); const c1=document.getElementById('casinoCasaInput'); const j1=document.getElementById('casinoJogoInput'); const v1=document.getElementById('casinoValorInput'); if(p1) p1.value=''; if(c1) c1.value=''; if(j1) j1.value=''; if(v1) v1.value=''; casinoRoundType='GRATIS'; document.querySelectorAll('[data-casino-type]').forEach(b=>b.classList.toggle('active',(b.dataset.casinoType||'')==='GRATIS')); try{ if(typeof renderCassino==='function') renderCassino(); }catch(e){} }; }
+
+      const lucroInput=document.getElementById('freebetLucroInput'); if(lucroInput && !lucroInput.dataset.bound){ lucroInput.dataset.bound='1'; lucroInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); salvarUtilizacaoFreebet(); }}); }
+    }
+
+    
+    function openCasinoRoundModal(){
+      try{
+        const partnerOptions=['<option value="">Selecione um parceiro</option>'].concat((cadastrosData.parceiros||[]).map(p=>`<option value="${p.nome}">${p.nome}</option>`)).join('');
+        const parceiroSel=document.getElementById('casinoParceiroInput');
+        if(parceiroSel) parceiroSel.innerHTML=partnerOptions;
+        const dataEl=document.getElementById('casinoDataInput');
+        if(dataEl && !dataEl.value){
+          const n=new Date();
+          dataEl.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+        }
+        openModal('casinoRoundModal');
+      }catch(err){console.error(err);}
+    }
+
+    
+    function registrarCasinoRound(){
+      try{
+        const parceiro=(document.getElementById('casinoParceiroInput')?.value||'').trim();
+        const casa=(document.getElementById('casinoCasaInput')?.value||'').trim();
+        const jogo=(document.getElementById('casinoJogoInput')?.value||'').trim();
+        const data=(document.getElementById('casinoDataInput')?.value||'').trim();
+        const valor=parseFloat(document.getElementById('casinoValorInput')?.value)||0;
+        if(!parceiro||!casa||!jogo||!data){ alert('Preencha parceiro, casa, jogo e data da rodada.'); return; }
+        if(!window.casinoData){ window.casinoData={rodadas:[]}; }
+        if(!Array.isArray(casinoData.rodadas)){ casinoData.rodadas=[]; }
+        const payload={parceiro,casa,jogo,data,valor,tipo:casinoRoundType,resultado:'lucro'}; if(casinoEditingIndex>=0 && casinoData.rodadas[casinoEditingIndex]){ const anterior=Number(casinoData.rodadas[casinoEditingIndex].valor)||0; if(window.financeData?.summary){ window.financeData.summary.saldo=(Number(window.financeData.summary.saldo)||0)-anterior; window.financeData.summary.entradas=(Number(window.financeData.summary.entradas)||0)-anterior; } casinoData.rodadas[casinoEditingIndex]=payload; } else { casinoData.rodadas.unshift(payload); } adicionarLucroCassino(valor,parceiro);
+        closeModal('casinoRoundModal');
+        const p1=document.getElementById('casinoParceiroInput'); const c1=document.getElementById('casinoCasaInput'); const j1=document.getElementById('casinoJogoInput'); const v1=document.getElementById('casinoValorInput');
+        if(p1) p1.value=''; if(c1) c1.value=''; if(j1) j1.value=''; if(v1) v1.value='';
+        casinoEditingIndex=-1;
+        casinoRoundType='GRATIS';
+        document.querySelectorAll('[data-casino-type]').forEach(b=>b.classList.toggle('active',(b.dataset.casinoType||'')==='GRATIS'));
+        try{ if(typeof renderCassino==='function') renderCassino(); }catch(e){}
+      }catch(err){ console.error(err); alert('Erro ao registrar rodada.'); }
+    }
+
+    function startClubeResetCountdown(){
+      try{
+        const span=document.getElementById('clubeResetTimer');
+        if(!span) return;
+        if(window.__clubeTimer) clearInterval(window.__clubeTimer);
+        function update(){
+          const ms=getMillisToNextSundayBrasilia();
+          if(ms<=0){span.textContent='reiniciando...'; return;}
+          const totalSec=Math.floor(ms/1000);
+          const h=String(Math.floor(totalSec/3600)).padStart(2,'0');
+          const m=String(Math.floor((totalSec%3600)/60)).padStart(2,'0');
+          const s=String(totalSec%60).padStart(2,'0');
+          span.textContent=h+':' +m+':' +s;
+        }
+        update();
+        window.__clubeTimer=setInterval(update,1000);
+      }catch(e){}
+    }
+</script>
+
+  <div class="modal-backdrop" id="addFreebetModal">
+    <div class="modal" style="max-width:680px">
+      <h3>ADICIONAR FREEBET</h3>
+      <p>Cadastre casa, pessoa e valor da freebet.</p>
+      <div class="freebet-modal-grid">
+        <div class="field"><label>Casa</label><input id="freebetCasaInput" placeholder="Ex.: BET365"></div>
+        <div class="field"><label>Pessoa</label><select id="freebetPessoaInput"></select></div>
+        <div class="field"><label>Valor da Freebet</label><input id="freebetValorInput" type="number" step="0.01" placeholder="50.00"></div><div class="field"><label>Data de Expiração</label><input id="freebetExpiraInput" type="date"></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="addFreebetModal">Cancelar</button>
+        <button type="button" class="btn btn-purple" id="salvarFreebetManual">Salvar Freebet</button>
+      </div>
+    </div>
+  </div>
+
+
+  
+  <div class="modal-backdrop" id="useFreebetModal">
+    <div class="modal" style="max-width:640px">
+      <h3>UTILIZAR FREEBET</h3>
+      <p>Informe o lucro da conversão. Esse valor poderá ser editado depois.</p>
+      <div class="field" style="margin-top:14px"><label>Freebet selecionada</label><div id="freebetUseInfo" class="tiny-edit" style="display:flex;align-items:center;min-height:52px">-</div></div>
+      <div class="field" style="margin-top:14px"><label>Lucro Conversão</label><input id="freebetLucroInput" type="number" step="0.01" placeholder="50.00"></div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="useFreebetModal">Cancelar</button>
+        <button type="button" class="btn btn-green" id="confirmarUsoFreebet">Salvar e Utilizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editFreebetModal">
+    <div class="modal" style="max-width:680px">
+      <h3>EDITAR FREEBET</h3>
+      <p>Atualize casa, pessoa, valor e data de expiração.</p>
+      <div class="freebet-modal-grid">
+        <div class="field"><label>Casa</label><input id="editFreebetCasaInput"></div>
+        <div class="field"><label>Pessoa</label><select id="editFreebetPessoaInput"></select></div>
+        <div class="field"><label>Valor da Freebet</label><input id="editFreebetValorInput" type="number" step="0.01"></div>
+        <div class="field"><label>Data de Expiração</label><input id="editFreebetExpiraInput" type="date"></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-dark" data-close="editFreebetModal">Cancelar</button>
+        <button type="button" class="btn btn-purple" id="salvarEdicaoFreebet">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="casinoRoundModal">
+    <div class="modal" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">NOVA RODADA</h3><button type="button" id="closeCasinoRoundModal" onclick="closeModal('casinoRoundModal')" style="width:38px;height:38px;border-radius:12px;background:#241d3d;border:1px solid #2f2547;color:#cfc5ea;font-size:20px;font-weight:900">×</button></div>
+      <p>Cadastre a rodada grátis ou paga e selecione o parceiro/pessoa.</p>
+      <div class="casino-round-grid">
+        <div class="field"><label>Parceiro / Pessoa</label><select id="casinoParceiroInput"></select></div>
+        <div class="field"><label>Casa de Apostas</label><select id="casinoCasaInput"><option value="">Selecionar Casa...</option><option>BET365</option><option>BETANO</option><option>BETSSON</option><option>SPORTINGBET</option><option>SUPERBET</option><option>STAKE</option></select></div>
+        <div class="field"><label>Jogo de Cassino</label><input id="casinoJogoInput" placeholder="NOME DO JOGO..."></div>
+        <div class="field"><label>Data da Rodada</label><input id="casinoDataInput" type="date"></div>
+        <div class="field"><label>Tipo de Rodada</label><div class="casino-type-row"><button type="button" class="casino-type-btn active" data-casino-type="GRATIS">🎁 GRÁTIS</button><button type="button" class="casino-type-btn" data-casino-type="PAGA">💰 PAGA</button></div></div>
+        <div class="field"><label>Lucro do Cassino (R$)</label><input id="casinoValorInput" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="casino-round-actions">
+        <button type="button" class="btn btn-dark" data-close="casinoRoundModal" onclick="closeModal('casinoRoundModal')">Cancelar</button>
+        <button type="button" class="btn btn-purple" id="registrarCasinoRodada" onclick="registrarCasinoRound()">Registrar</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
